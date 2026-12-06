@@ -1,0 +1,79 @@
+<?php
+
+/*
+|--------------------------------------------------------------------------
+| Konstanta aturan bisnis platform
+|--------------------------------------------------------------------------
+| Semua angka dan daftar aturan dikumpulkan di sini. Di kode lain jangan
+| menulis angka langsung, panggil lewat config(), misalnya:
+|   config('platform.kuota_pesanan_aktif.konsumen')
+*/
+
+return [
+
+    // Batas jumlah pesanan aktif per pembeli, kuncinya sama dengan peran akun.
+    'kuota_pesanan_aktif' => [
+        'konsumen'    => 6,
+        'distributor' => 20,
+    ],
+
+    // 6 status pesanan.
+    'status_pesanan' => [
+        'diajukan',
+        'diterima',
+        'ditolak',
+        'dikirim_atau_siap',
+        'selesai',
+        'dibatalkan',
+    ],
+
+    // Status yang dihitung sebagai "pesanan aktif" untuk kuota (ASUMSI, lihat catatan).
+    'status_aktif' => [
+        'diajukan',
+        'diterima',
+        'dikirim_atau_siap',
+    ],
+
+    // Data kontak pembeli (HP, alamat, Google Maps) hanya terbuka pada status ini.
+    'status_kontak_terbuka' => [
+        'diterima',
+        'dikirim_atau_siap',
+    ],
+
+    // Petani memperpanjang perkiraan_tiba: maksimal 1 kali, paling lama +24 jam.
+    'perpanjangan' => [
+        'maks_kali' => 1,
+        'maks_jam'  => 24,
+    ],
+
+    // Pojok Surplus.
+    'surplus' => [
+        'diskon_minimal_persen' => 20,
+        'alasan' => [
+            'cepat_rusak',
+            'tidak_lolos_grade',
+            'kelebihan_panen',
+        ],
+    ],
+
+    // Upload gambar (dipakai ImageService).
+    'gambar' => [
+        'lebar_maks'    => 1280,
+        'kualitas_webp' => 80,
+        'kualitas_jpg'  => 82,
+        'disk_produk'   => 'public', // foto produk, boleh diakses publik
+        'disk_laporan'  => 'local',  // bukti laporan, privat
+    ],
+
+    // Normalisasi nomor HP: 08123... menjadi 628123...
+    'telepon' => [
+        'kode_negara' => '62',
+    ],
+
+    // Tenggat pesanan, dievaluasi saat halaman diakses (tanpa cron job).
+    // ANGKA SEMENTARA, lihat catatan.
+    'tenggat' => [
+        'respons_petani_jam' => 24,
+    ],
+
+];
