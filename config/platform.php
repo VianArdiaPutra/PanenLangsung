@@ -70,10 +70,11 @@ return [
         'kode_negara' => '62',
     ],
 
-    // Tenggat pesanan, dievaluasi saat halaman diakses (tanpa cron job).
-    // ANGKA SEMENTARA, lihat catatan.
+    // Tenggat, dievaluasi saat halaman diakses (tanpa cron job).
     'tenggat' => [
-        'respons_petani_jam' => 24,
+        'respons_petani_jam'      => 24,
+        'ambil_sendiri_jam'       => 24,
+        'perkiraan_tiba_maks_jam' => 72,
     ],
 
 ];

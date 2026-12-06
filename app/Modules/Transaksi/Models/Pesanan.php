@@ -21,6 +21,7 @@ class Pesanan extends Model
         'status',
         'catatan_pembeli',
         'alasan',
+        'dampak_batal_ke',
         'snap_nama',
         'snap_harga',
         'snap_satuan',

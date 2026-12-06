@@ -19,6 +19,7 @@ return new class extends Migration
             $table->foreignId('kabupaten_kota_id')->nullable()->constrained('kabupaten_kota')->nullOnDelete();
             $table->text('alamat_lengkap')->nullable();
             $table->string('tautan_maps', 500)->nullable();
+            $table->boolean('aktif')->default(true);
             $table->rememberToken();
             $table->timestamps();
         });

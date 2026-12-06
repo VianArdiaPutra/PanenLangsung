@@ -35,7 +35,7 @@ return new class extends Migration
             $table->unsignedInteger('snap_harga');
             $table->string('snap_satuan', 30);
             $table->string('snap_foto')->nullable();
-            $table->enum('snap_metode', ['dikirim', 'ambil_sendiri']);
+            $table->enum('snap_metode', ['diantar_penjual', 'ambil_sendiri']);
             $table->dateTime('snap_batas_segar')->nullable();
 
             // Pengiriman dan waktu status

@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Requests;
+namespace App\Modules\Akun\Http\Requests;
 
 use App\Modules\Akun\Models\User;
 use Illuminate\Contracts\Validation\ValidationRule;

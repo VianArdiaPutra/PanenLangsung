@@ -18,7 +18,7 @@ return new class extends Migration
             $table->unsignedInteger('harga_normal')->nullable();
             $table->string('satuan', 30);
             $table->string('foto')->nullable();
-            $table->enum('metode', ['dikirim', 'ambil_sendiri']);
+            $table->enum('metode', ['diantar_penjual', 'ambil_sendiri']);
             $table->unsignedInteger('stok_tersedia')->default(0);
             $table->unsignedInteger('stok_tercadang')->default(0);
             $table->boolean('is_surplus')->default(false);
