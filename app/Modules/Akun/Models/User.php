@@ -23,6 +23,12 @@ class User extends Authenticatable
         'kabupaten_kota_id',
         'alamat_lengkap',
         'tautan_maps',
+        'nama_toko',
+        'nama_usaha',
+        'bio',
+        'kapasitas_min_kg',
+        'kategori_dicari',
+        'syarat_pasokan',
     ];
 
     protected $hidden = [
@@ -41,6 +47,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'aktif' => 'boolean',
+            'kategori_dicari' => 'array',
         ];
     }
 
@@ -60,5 +67,49 @@ class User extends Authenticatable
     public function adalah(string $peran): bool
     {
         return $this->peran === $peran;
+    }
+
+    /** Semua peran kecuali admin boleh membuat pesanan. Petani berbelanja sebagai pembeli. */
+    public function bisaMemesan(): bool
+    {
+        return in_array($this->peran, ['konsumen', 'distributor', 'petani'], true);
+    }
+
+    /** Batas pesanan aktif sebagai pembeli. Petani mengikuti kuota konsumen. */
+    public function kuotaPesananAktif(): int
+    {
+        $kunci = $this->peran === 'petani' ? 'konsumen' : $this->peran;
+
+        return (int) config('platform.kuota_pesanan_aktif.' . $kunci, 0);
+    }
+
+    /** Petani tidak boleh memesan produknya sendiri. */
+    public function bisaMemesanDari(int $petaniId): bool
+    {
+        return $this->bisaMemesan() && $this->id !== $petaniId;
+    }
+
+    /** Nama yang ditampilkan ke publik: nama toko, nama usaha, atau nama akun. */
+    public function namaPublik(): string
+    {
+        return match ($this->peran) {
+            'petani' => $this->nama_toko ?: $this->name,
+            'distributor' => $this->nama_usaha ?: $this->name,
+            default => $this->name,
+        };
+    }
+
+    /** Lencana "Profil Lengkap". */
+    public function profilLengkap(): bool
+    {
+        $umum = $this->telepon && $this->kabupaten_kota_id && $this->alamat_lengkap;
+
+        return (bool) match ($this->peran) {
+            'admin' => true,
+            'petani' => $umum && $this->nama_toko && $this->bio,
+            'distributor' => $umum && $this->nama_usaha && $this->bio && $this->kapasitas_min_kg
+                && ! empty($this->kategori_dicari) && $this->syarat_pasokan,
+            default => $umum,
+        };
     }
 }

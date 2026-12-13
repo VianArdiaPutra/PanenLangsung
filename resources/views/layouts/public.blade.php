@@ -23,8 +23,6 @@
             <a href="{{ url('/') }}" class="text-lg font-bold text-green-800">{{ config('app.name') }}</a>
 
             <nav class="hidden items-center gap-6 text-sm font-medium md:flex">
-                <a href="{{ url('/') }}"
-                    class="text-slate-600 transition duration-200 hover:text-green-800">Beranda</a>
             </nav>
 
             <div class="hidden items-center gap-2 md:flex">
@@ -48,7 +46,7 @@
         </div>
 
         <div id="menu-mobile" class="hidden border-t border-slate-200 bg-white px-4 py-3 md:hidden">
-            <a href="{{ url('/') }}" class="block py-2 text-sm font-medium text-slate-700">Beranda</a>
+
             @auth
                 <a href="{{ route('dashboard') }}" class="block py-2 text-sm font-semibold text-green-800">Dashboard</a>
             @else
@@ -58,6 +56,11 @@
         </div>
     </header>
 
+    @hasSection('breadcrumb')
+        <div class="mx-auto max-w-6xl px-4 pt-6">
+            @yield('breadcrumb')
+        </div>
+    @endif
     <main class="@hasSection('aksi_bawah')
 pb-24 md:pb-0
 @endif">
@@ -80,7 +83,7 @@ pb-24 md:pb-0
     @endif
 
     <script>
-        document.getElementById('menu-tombol')?.addEventListener('click', () => {
+        docclument.getElementById('menu-tombol')?.addEventListener('click', () => {
             document.getElementById('menu-mobile').classList.toggle('hidden');
         });
     </script>

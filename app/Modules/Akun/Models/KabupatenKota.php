@@ -17,4 +17,16 @@ class KabupatenKota extends Model
     {
         return $this->belongsTo(Provinsi::class);
     }
+
+    /** Contoh: "Kota Semarang" */
+    public function namaLengkap(): string
+    {
+        return ucfirst($this->jenis) . ' ' . $this->nama;
+    }
+
+    /** Contoh: "Kota Semarang, Jawa Tengah" */
+    public function wilayahLengkap(): string
+    {
+        return $this->namaLengkap() . ', ' . $this->provinsi->nama;
+    }
 }

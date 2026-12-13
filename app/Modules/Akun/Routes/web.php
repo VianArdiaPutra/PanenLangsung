@@ -1,6 +1,5 @@
 <?php
 
-use App\Modules\Akun\Http\Controllers\ProfileController;
 use App\Modules\Akun\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Modules\Akun\Http\Controllers\Auth\ConfirmablePasswordController;
 use App\Modules\Akun\Http\Controllers\Auth\EmailVerificationNotificationController;
@@ -60,8 +59,28 @@ Route::middleware('auth')->group(function () {
         ->name('logout');
 });
 
-Route::middleware('auth')->group(function () {
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+Route::get('/syarat-ketentuan', [\App\Modules\Akun\Http\Controllers\HalamanStatisController::class, 'show'])
+    ->defaults('slug', 'syarat-dan-ketentuan')
+    ->name('syarat-ketentuan');
+
+Route::get('/api/wilayah/kabupaten/{provinsi}', [\App\Modules\Akun\Http\Controllers\WilayahController::class, 'kabupaten'])
+    ->name('api.wilayah.kabupaten');
+
+
+Route::middleware(['auth', 'active.user'])->group(function () {
+    Route::get('/buka-lapak', [\App\Modules\Akun\Http\Controllers\BukaLapakController::class, 'create'])->name('akun.buka-lapak.create');
+    Route::post('/buka-lapak', [\App\Modules\Akun\Http\Controllers\BukaLapakController::class, 'store'])->name('akun.buka-lapak.store');
+});
+
+
+Route::middleware(['auth', 'active.user'])->group(function () {
+    Route::get('/profil', [\App\Modules\Akun\Http\Controllers\ProfilController::class, 'edit'])->name('profile.edit');
+    Route::put('/profil', [\App\Modules\Akun\Http\Controllers\ProfilController::class, 'update'])->name('profile.update');
+});
+
+
+Route::middleware(['auth', 'active.user'])->prefix('profil')->group(function () {
+    Route::get('/email', [\App\Modules\Akun\Http\Controllers\KeamananController::class, 'editEmail'])->name('profile.email.edit');
+    Route::put('/email', [\App\Modules\Akun\Http\Controllers\KeamananController::class, 'updateEmail'])->name('profile.email.update');
+    Route::get('/kata-sandi', [\App\Modules\Akun\Http\Controllers\KeamananController::class, 'editKataSandi'])->name('profile.password.edit');
 });

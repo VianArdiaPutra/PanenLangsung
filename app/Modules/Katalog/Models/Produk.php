@@ -2,6 +2,7 @@
 
 namespace App\Modules\Katalog\Models;
 
+use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Modules\Akun\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -9,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Produk extends Model
 {
+    use SoftDeletes;
     protected $table = 'produk';
 
     protected $fillable = [
@@ -20,6 +22,7 @@ class Produk extends Model
         'harga_normal',
         'satuan',
         'foto',
+        'tanggal_panen',
         'metode',
         'stok_tersedia',
         'stok_tercadang',
@@ -35,6 +38,7 @@ class Produk extends Model
             'is_surplus' => 'boolean',
             'aktif' => 'boolean',
             'batas_segar' => 'datetime',
+            'tanggal_panen' => 'date',
         ];
     }
 

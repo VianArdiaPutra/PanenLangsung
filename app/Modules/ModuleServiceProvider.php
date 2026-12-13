@@ -8,7 +8,8 @@ use Illuminate\Support\ServiceProvider;
 use ReflectionClass;
 
 /**
- * Dasar semua modul: otomatis memuat migrasi dan route milik modul itu.
+ * Dasar semua modul: otomatis memuat migrasi, view, dan route milik modul itu.
+ * View modul Akun dipanggil dengan awalan: view('akun::nama-view')
  */
 abstract class ModuleServiceProvider extends ServiceProvider
 {
@@ -17,6 +18,11 @@ abstract class ModuleServiceProvider extends ServiceProvider
         $dir = dirname((new ReflectionClass($this))->getFileName());
 
         $this->loadMigrationsFrom($dir . '/Database/Migrations');
+
+        $views = $dir . '/Resources/views';
+        if (is_dir($views)) {
+            $this->loadViewsFrom($views, strtolower(basename($dir)));
+        }
 
         $routes = $dir . '/Routes/web.php';
 
