@@ -1,12 +1,4 @@
+import { initWilayah } from "./wilayah";
+import "./pesan-form";
 
-
-import Alpine from 'alpinejs';
-
-window.Alpine = Alpine;
-
-Alpine.start();
-
-import { initWilayah } from './wilayah';
-document.addEventListener('DOMContentLoaded', initWilayah);
-
-import './pesan-form';
+document.addEventListener("DOMContentLoaded", initWilayah);

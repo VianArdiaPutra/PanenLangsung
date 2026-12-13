@@ -8,4 +8,4 @@ Route::get('/', function () {
 
 Route::get('/dashboard', function () {
     return view('dashboard');
-})->middleware(['auth', 'active.user', 'verified'])->name('dashboard');
+})->middleware(['auth', 'active.user'])->name('dashboard');

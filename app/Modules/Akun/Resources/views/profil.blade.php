@@ -27,24 +27,25 @@
                 data-url="{{ url('/api/wilayah/kabupaten') }}">
                 @csrf
                 @method('PUT')
-                @unless ($user->adalah('admin'))
-                    <section class="space-y-4">
-                        <h2 class="font-bold">Data Akun</h2>
-                        <x-field label="Nama Lengkap" name="name" :value="$user->name" required />
-                        <div>
-                            <label class="block text-sm font-semibold text-slate-700">Email</label>
-                            <input type="email" value="{{ $user->email }}" disabled
-                                class="mt-1 block w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-500">
-                            <p class="mt-2 text-sm">
-                                <a href="{{ route('profile.email.edit') }}"
-                                    class="font-semibold text-green-800 hover:underline">Ganti Email</a>
-                                <span class="mx-2 text-slate-300">|</span>
-                                <a href="{{ route('profile.password.edit') }}"
-                                    class="font-semibold text-green-800 hover:underline">Ganti Kata Sandi</a>
-                            </p>
-                        </div>
-                    </section>
 
+                <section class="space-y-4">
+                    <h2 class="font-bold">Data Akun</h2>
+                    <x-field label="Nama Lengkap" name="name" :value="$user->name" required />
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700">Email</label>
+                        <input type="email" value="{{ $user->email }}" disabled
+                            class="mt-1 block w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-500">
+                        <p class="mt-2 text-sm">
+                            <a href="{{ route('profile.email.edit') }}"
+                                class="font-semibold text-green-800 hover:underline">Ganti Email</a>
+                            <span class="mx-2 text-slate-300">|</span>
+                            <a href="{{ route('profile.password.edit') }}"
+                                class="font-semibold text-green-800 hover:underline">Ganti Kata Sandi</a>
+                        </p>
+                    </div>
+                </section>
+
+                @unless ($user->adalah('admin'))
                     <section class="space-y-4">
                         <h2 class="font-bold">Kontak dan Wilayah</h2>
                         <div class="rounded-xl bg-green-50 px-4 py-3 text-xs text-green-800">
@@ -73,6 +74,7 @@
                             bantuan="Salin tautan lokasi dari aplikasi Google Maps." />
                     </section>
                 @endunless
+
                 @if ($user->adalah('petani'))
                     <section class="space-y-4">
                         <h2 class="font-bold">Lapak Petani</h2>

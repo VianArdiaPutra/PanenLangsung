@@ -24,15 +24,15 @@
         ],
         [
             'label' => 'Pesanan Saya',
-            [
-                'label' => 'Buka Lapak',
-                'route' => 'akun.buka-lapak.create',
-                'aktif' => 'akun.buka-lapak.*',
-                'peran' => ['konsumen'],
-            ],
             'route' => 'pembeli.pesanan.index',
             'aktif' => 'pembeli.pesanan.*',
             'peran' => ['konsumen', 'distributor'],
+        ],
+        [
+            'label' => 'Buka Lapak',
+            'route' => 'akun.buka-lapak.create',
+            'aktif' => 'akun.buka-lapak.*',
+            'peran' => ['konsumen'],
         ],
         ['label' => 'Profil', 'route' => 'profile.edit', 'aktif' => 'profile.*'],
     ];
@@ -114,11 +114,14 @@
 pb-24 md:pb-8
 @endif">
                 @if (session('status'))
-                    <div data-gulir class="mb-4 scroll-mt-24 rounded-xl bg-green-50 px-4 py-3 text-sm font-medium text-green-800">
+                    <div data-gulir
+                        class="mb-4 scroll-mt-24 rounded-xl bg-green-50 px-4 py-3 text-sm font-medium text-green-800">
                         {{ session('status') }}</div>
                 @endif
-                @yield('content')
+
                 <x-ringkasan-error />
+
+                @yield('content')
             </main>
         </div>
     </div>
