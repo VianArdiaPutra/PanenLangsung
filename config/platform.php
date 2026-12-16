@@ -77,4 +77,12 @@ return [
         'perkiraan_tiba_maks_jam' => 72,
     ],
 
+    // Pilihan satuan produk.
+    'satuan' => ['kg', 'ikat', 'karung', 'buah', 'butir', 'sisir', 'liter', 'pak'],
+
+    // Produk.
+    'produk' => [
+        'foto_maks_kb' => 4096,
+    ],
+
 ];

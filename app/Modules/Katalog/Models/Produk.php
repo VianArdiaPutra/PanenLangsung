@@ -2,15 +2,16 @@
 
 namespace App\Modules\Katalog\Models;
 
-use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Modules\Akun\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Produk extends Model
 {
     use SoftDeletes;
+
     protected $table = 'produk';
 
     protected $fillable = [
@@ -73,6 +74,21 @@ class Produk extends Model
         return $query->where('is_surplus', true);
     }
 
+
+    /** Kebalikan dari diEtalase(): nonaktif, stok habis, atau surplus yang sudah lewat batas segar. */
+    public function scopeTidakTayang(Builder $query): Builder
+    {
+        return $query->where(function (Builder $q) {
+            $q->where('aktif', false)
+                ->orWhere('stok_tersedia', '<', 1)
+                ->orWhere(function (Builder $s) {
+                    $s->where('is_surplus', true)
+                        ->whereNotNull('batas_segar')
+                        ->where('batas_segar', '<=', now());
+                });
+        });
+    }
+
     public function diskonPersen(): int
     {
         if (! $this->harga_normal) {
@@ -80,5 +96,27 @@ class Produk extends Model
         }
 
         return (int) round((1 - $this->harga / $this->harga_normal) * 100);
+    }
+
+    public function lewatBatasSegar(): bool
+    {
+        return $this->is_surplus && $this->batas_segar !== null && $this->batas_segar->isPast();
+    }
+
+    /** tayang | lewat_batas_segar | stok_habis | nonaktif */
+    public function statusTayang(): string
+    {
+        return match (true) {
+            ! $this->aktif => 'nonaktif',
+            $this->lewatBatasSegar() => 'lewat_batas_segar',
+            $this->stok_tersedia < 1 => 'stok_habis',
+            default => 'tayang',
+        };
+    }
+
+    /** Tautan relatif agar gambar tetap tampil di host mana pun (localhost, 127.0.0.1, atau hosting). */
+    public function fotoUrl(): ?string
+    {
+        return $this->foto ? asset('storage/' . $this->foto) : null;
     }
 }

@@ -5,3 +5,32 @@
 body {
     font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
 }
+
+/* Kolom angka: tanpa tombol naik/turun, pengguna mengetik langsung. */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+input[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+
+/* Pemilih tanggal mengikuti palet hijau. */
+.flatpickr-calendar .flatpickr-day.selected,
+.flatpickr-calendar .flatpickr-day.selected:hover {
+    background: #166534;
+    border-color: #166534;
+}
+
+.flatpickr-calendar .flatpickr-day.today {
+    border-color: #166534;
+}
+
+.flatpickr-calendar .flatpickr-day.today:hover {
+    background: #166534;
+    border-color: #166534;
+    color: #fff;
+}

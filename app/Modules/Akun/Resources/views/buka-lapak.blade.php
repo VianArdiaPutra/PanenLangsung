@@ -17,7 +17,7 @@
                 <a href="{{ route('profile.edit') }}" class="font-semibold underline">Ubah di profil</a>
             </div>
 
-            <form method="POST" action="{{ route('akun.buka-lapak.store') }}" class="mt-6 space-y-4">
+            <form method="POST" data-konfirmasi="Akun Anda akan berubah menjadi Petani dan tidak dapat dikembalikan menjadi akun Individu. Lanjutkan?" data-konfirmasi-judul="Buka lapak petani" action="{{ route('akun.buka-lapak.store') }}" class="mt-6 space-y-4">
                 @csrf
 
                 <x-field label="Nama Toko / Kebun" name="nama_toko" :value="$user->nama_toko" required

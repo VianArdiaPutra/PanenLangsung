@@ -59,16 +59,17 @@
     @stack('head')
 </head>
 
-<body class="min-h-screen bg-slate-50 text-slate-900 antialiased">
-    <div class="flex min-h-screen">
+<body class="h-dvh overflow-hidden bg-slate-50 text-slate-900 antialiased">
+    <div class="flex h-dvh">
 
+        {{-- Sidebar tetap: hanya daftar menu yang bisa digulir, akun dan tombol Keluar selalu terlihat --}}
         <aside id="sidebar"
             class="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-slate-200 bg-white md:static md:flex">
-            <div class="flex h-16 items-center border-b border-slate-200 px-5">
+            <div class="flex h-16 shrink-0 items-center border-b border-slate-200 px-5">
                 <a href="{{ url('/') }}" class="text-lg font-bold text-green-800">{{ config('app.name') }}</a>
             </div>
 
-            <nav class="flex-1 space-y-1 p-3">
+            <nav class="flex-1 space-y-1 overflow-y-auto p-3">
                 @foreach ($menu as $item)
                     @if ($item['ada'])
                         <a href="{{ route($item['route']) }}"
@@ -86,13 +87,15 @@
                 @endforeach
             </nav>
 
-            <div class="border-t border-slate-200 p-3">
+            <div class="shrink-0 border-t border-slate-200 p-3">
                 <p class="truncate px-4 text-sm font-semibold">{{ $user->name }}</p>
                 <p class="px-4 pb-2 text-xs capitalize text-slate-500">{{ $user->peran }}</p>
-                <form method="POST" action="{{ route('logout') }}">
+                <form method="POST" action="{{ route('logout') }}" data-konfirmasi="Anda akan keluar dari akun ini."
+                    data-konfirmasi-judul="Yakin ingin keluar?" data-konfirmasi-tombol="Ya, keluar"
+                    data-konfirmasi-bahaya>
                     @csrf
                     <button type="submit"
-                        class="w-full rounded-xl px-4 py-2 text-left text-sm font-medium text-slate-600 transition duration-200 hover:bg-slate-100">
+                        class="w-full rounded-xl px-4 py-2 text-left text-sm font-semibold text-red-600 transition duration-200 hover:bg-red-50">
                         Keluar
                     </button>
                 </form>
@@ -100,19 +103,30 @@
         </aside>
 
         <div class="flex min-w-0 flex-1 flex-col">
-            <header class="flex h-16 items-center gap-3 border-b border-slate-200 bg-white px-4 md:px-8">
+            {{-- Bar atas khusus HP: tombol menu --}}
+            <header class="flex h-14 shrink-0 items-center gap-3 border-b border-slate-200 bg-white px-4 md:hidden">
                 <button id="sidebar-tombol" type="button" aria-label="Buka menu"
-                    class="rounded-xl border border-slate-200 p-2 text-slate-700 md:hidden">
+                    class="rounded-xl border border-slate-200 p-2 text-slate-700">
                     <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16" />
                     </svg>
                 </button>
-                <h1 class="text-lg font-bold">@yield('judul', 'Dashboard')</h1>
+                <span class="font-bold text-green-800">{{ config('app.name') }}</span>
             </header>
 
-            <main class="flex-1 p-4 md:p-8 @hasSection('aksi_bawah')
+            <main
+                class="flex min-h-0 flex-1 flex-col overflow-y-auto p-4 md:px-10 md:py-8 @hasSection('isi_penuh')
+pb-24 md:pb-24
+@endif @hasSection('aksi_bawah')
 pb-24 md:pb-8
 @endif">
+                <div class="mb-5 shrink-0">
+                    <h1 class="text-2xl font-bold">@yield('judul', 'Dashboard')</h1>
+                    @hasSection('subjudul')
+                        <p class="mt-1 text-sm text-slate-600">@yield('subjudul')</p>
+                    @endif
+                </div>
+
                 @if (session('status'))
                     <div data-gulir
                         class="mb-4 scroll-mt-24 rounded-xl bg-green-50 px-4 py-3 text-sm font-medium text-green-800">
@@ -121,7 +135,14 @@ pb-24 md:pb-8
 
                 <x-ringkasan-error />
 
-                @yield('content')
+                {{-- Halaman dengan @section('isi_penuh') mengisi sisa tinggi layar, lalu mengatur gulirnya sendiri --}}
+                @hasSection('isi_penuh')
+                    <div class="flex min-h-[24rem] flex-1 flex-col">
+                        @yield('content')
+                    </div>
+                @else
+                    @yield('content')
+                @endif
             </main>
         </div>
     </div>

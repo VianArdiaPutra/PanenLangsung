@@ -9,7 +9,7 @@
             Kembali ke Profil</a>
 
         <x-kartu>
-            <form method="POST" action="{{ route('password.update') }}" class="space-y-4 p-5">
+            <form method="POST" data-konfirmasi="Kata sandi akun akan diganti." data-konfirmasi-judul="Ganti kata sandi" action="{{ route('password.update') }}" class="space-y-4 p-5">
                 @csrf
                 @method('PUT')
 
