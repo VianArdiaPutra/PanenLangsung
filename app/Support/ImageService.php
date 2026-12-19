@@ -22,6 +22,18 @@ class ImageService
         return $this->simpan($file, 'produk', config('platform.gambar.disk_produk'));
     }
 
+    /** Foto profil: dipotong persegi dari tengah lalu dikecilkan. Disk public. */
+    public function simpanAvatar(UploadedFile $file): string
+    {
+        return $this->simpan(
+            $file,
+            'profil',
+            config('platform.avatar.disk'),
+            (int) config('platform.avatar.lebar'),
+            true,
+        );
+    }
+
     /** Bukti laporan: disk local (privat, tidak bisa diakses lewat URL). */
     public function simpanLaporan(UploadedFile $file): string
     {
@@ -36,7 +48,7 @@ class ImageService
     }
 
     /** Mengembalikan path relatif file di disk yang dipilih. */
-    public function simpan(UploadedFile $file, string $folder, string $disk): string
+    public function simpan(UploadedFile $file, string $folder, string $disk, ?int $lebarMaks = null, bool $persegi = false): string
     {
         $path = $file->getRealPath();
         $info = $path ? @getimagesize($path) : false;
@@ -49,7 +61,12 @@ class ImageService
         imagepalettetotruecolor($img);
 
         $img = $this->putarSesuaiExif($img, $path, $info[2]);
-        $img = $this->kecilkan($img, (int) config('platform.gambar.lebar_maks'));
+
+        if ($persegi) {
+            $img = $this->potongPersegi($img);
+        }
+
+        $img = $this->kecilkan($img, $lebarMaks ?? (int) config('platform.gambar.lebar_maks'));
 
         [$isi, $ekstensi] = $this->encode($img);
 
@@ -91,6 +108,20 @@ class ImageService
         };
 
         return $derajat === 0 ? $img : (imagerotate($img, $derajat, 0) ?: $img);
+    }
+
+    private function potongPersegi(GdImage $img): GdImage
+    {
+        $w = imagesx($img);
+        $h = imagesy($img);
+        $sisi = min($w, $h);
+
+        return imagecrop($img, [
+            'x' => (int) (($w - $sisi) / 2),
+            'y' => (int) (($h - $sisi) / 2),
+            'width' => $sisi,
+            'height' => $sisi,
+        ]) ?: $img;
     }
 
     private function kecilkan(GdImage $img, int $lebarMaks): GdImage

@@ -4,6 +4,7 @@ use App\Modules\Akun\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Modules\Akun\Http\Controllers\Auth\PasswordController;
 use App\Modules\Akun\Http\Controllers\Auth\RegisteredUserController;
 use App\Modules\Akun\Http\Controllers\BukaLapakController;
+use App\Modules\Akun\Http\Controllers\FotoProfilController;
 use App\Modules\Akun\Http\Controllers\HalamanStatisController;
 use App\Modules\Akun\Http\Controllers\KeamananController;
 use App\Modules\Akun\Http\Controllers\ProfilController;
@@ -40,6 +41,9 @@ Route::middleware(['auth', 'active.user'])->group(function () {
     Route::get('/profil/email', [KeamananController::class, 'editEmail'])->name('profile.email.edit');
     Route::put('/profil/email', [KeamananController::class, 'updateEmail'])->name('profile.email.update');
     Route::get('/profil/kata-sandi', [KeamananController::class, 'editKataSandi'])->name('profile.password.edit');
+
+    Route::post('/profil/foto', [FotoProfilController::class, 'update'])->name('profile.foto.update');
+    Route::delete('/profil/foto', [FotoProfilController::class, 'destroy'])->name('profile.foto.destroy');
 
     Route::get('/buka-lapak', [BukaLapakController::class, 'create'])->name('akun.buka-lapak.create');
     Route::post('/buka-lapak', [BukaLapakController::class, 'store'])->name('akun.buka-lapak.store');

@@ -85,4 +85,11 @@ return [
         'foto_maks_kb' => 4096,
     ],
 
+    // Foto profil.
+    'avatar' => [
+        'lebar'   => 512,
+        'maks_kb' => 2048,
+        'disk'    => 'public',
+    ],
+
 ];

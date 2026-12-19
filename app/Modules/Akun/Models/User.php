@@ -99,6 +99,12 @@ class User extends Authenticatable
         };
     }
 
+    /** Tautan relatif agar foto tampil di host mana pun. */
+    public function fotoProfilUrl(): ?string
+    {
+        return $this->foto_profil ? asset('storage/' . $this->foto_profil) : null;
+    }
+
     /** Lencana "Profil Lengkap". */
     public function profilLengkap(): bool
     {

@@ -24,7 +24,9 @@ class ProdukPetaniController extends Controller
             ? $request->query('status')
             : 'semua';
 
-        $milik = fn() => Produk::where('petani_id', $petaniId);
+        // Hitungan tab dan daftar sama-sama mengikuti pencarian yang sedang aktif.
+        $milik = fn() => Produk::where('petani_id', $petaniId)
+            ->when($cari !== '', fn($q) => $q->where('nama', 'like', '%' . addcslashes($cari, '%_\\') . '%'));
 
         $hitung = [
             'semua' => $milik()->count(),
@@ -35,7 +37,6 @@ class ProdukPetaniController extends Controller
 
         $produk = $milik()
             ->with('kategori')
-            ->when($cari !== '', fn($q) => $q->where('nama', 'like', '%' . addcslashes($cari, '%_\\') . '%'))
             ->when($status === 'tayang', fn($q) => $q->diEtalase())
             ->when($status === 'tidak-tayang', fn($q) => $q->tidakTayang())
             ->when($status === 'surplus', fn($q) => $q->surplus())
@@ -43,7 +44,10 @@ class ProdukPetaniController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-        return view('katalog::petani.produk.index', compact('produk', 'hitung', 'status', 'cari'));
+        // Membedakan "belum punya produk" dari "pencarian tidak menemukan apa pun".
+        $adaProduk = Produk::where('petani_id', $petaniId)->exists();
+
+        return view('katalog::petani.produk.index', compact('produk', 'hitung', 'status', 'cari', 'adaProduk'));
     }
 
     public function create(): View
@@ -133,7 +137,8 @@ class ProdukPetaniController extends Controller
                 ->update(['stok_tersedia' => $data['stok_tersedia']]);
         });
 
-        return back()->with('status', 'Stok ' . $produk->nama . ' diperbarui.');
+        // Notifikasi kecil ditampilkan tepat di bawah kolom stok produk ini, bukan sebagai banner atas.
+        return back()->with('stok_diperbarui', $produk->id);
     }
 
     public function tayangkan(Request $request, Produk $produk): RedirectResponse

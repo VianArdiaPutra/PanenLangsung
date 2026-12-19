@@ -13,6 +13,13 @@
             'tidak-tayang' => ['Tidak tayang', $hitung['tidak-tayang']],
             'surplus' => ['Pojok Surplus', $hitung['surplus']],
         ];
+
+        // Semua kolom stok selebar nilai terpanjang di halaman ini.
+        $daftar = collect($produk->items());
+        $digitMaks = max(1, (int) $daftar->map(fn($x) => strlen((string) $x->stok_tersedia))->max());
+        $satuanMaks = max(2, (int) $daftar->map(fn($x) => strlen($x->satuan))->max());
+        $lebarKolom = "calc({$digitMaks}ch + {$satuanMaks}ch + 2.75rem)";
+        $isiKanan = "calc({$satuanMaks}ch + 1.25rem)";
     @endphp
 
     <div class="flex min-h-0 flex-1 flex-col">
@@ -20,7 +27,19 @@
         <div class="mb-4 flex shrink-0 flex-wrap items-end gap-x-8 gap-y-3 border-b border-slate-200">
             <nav class="flex flex-wrap gap-x-6 text-sm">
                 @foreach ($tab as $kunci => [$label, $jumlah])
-                    <a href="{{ route('petani.produk.index', array_filter(['status' => $kunci === 'semua' ? null : $kunci, 'q' => $cari])) }}"
+                    @php
+                        // Klik tab yang sedang aktif saat ada pencarian = hapus pencarian.
+                        $reset = $status === $kunci && $cari !== '';
+                        $tujuan = route(
+                            'petani.produk.index',
+                            array_filter([
+                                'status' => $kunci === 'semua' ? null : $kunci,
+                                'q' => $reset ? null : $cari,
+                            ]),
+                        );
+                    @endphp
+                    <a href="{{ $tujuan }}"
+                        @if ($reset) title="Klik lagi untuk menampilkan semua produk" @endif
                         class="-mb-px border-b-2 pb-3 font-semibold transition duration-200 {{ $status === $kunci ? 'border-green-800 text-slate-900' : 'border-transparent text-slate-500 hover:text-slate-900' }}">
                         {{ $label }} <span class="font-normal text-slate-400">{{ $jumlah }}</span>
                     </a>
@@ -98,26 +117,34 @@
                             </div>
                         </div>
 
-                        {{-- Stok cepat: tombol Simpan muncul setelah angka diubah --}}
-                        <form method="POST" action="{{ route('petani.produk.stok', $p) }}" class="shrink-0 space-y-1"
-                            data-stok-form data-konfirmasi="Simpan stok {{ $p->nama }}?"
+                        {{-- Stok cepat: klik kolom, tombol OK menggeser masuk, angka harus diubah dulu agar OK aktif --}}
+                        <form method="POST" action="{{ route('petani.produk.stok', $p) }}"
+                            class="group shrink-0 space-y-1" data-stok-form data-nama="{{ $p->nama }}"
+                            data-satuan="{{ $p->satuan }}"
+                            data-konfirmasi="Yakin sudah benar? Stok {{ $p->nama }} menjadi {{ $p->stok_tersedia }} {{ $p->satuan }}."
                             data-konfirmasi-judul="Simpan stok">
                             @csrf
                             @method('PATCH')
-                            <div class="flex items-center gap-2">
-                                <label for="stok-{{ $p->id }}" class="text-sm text-slate-500">Stok</label>
-                                <div class="relative">
+                            <div class="flex items-center">
+                                <label for="stok-{{ $p->id }}" class="mr-2 text-sm text-slate-500">Stok</label>
+                                <div class="relative" style="width: {{ $lebarKolom }}">
                                     <input id="stok-{{ $p->id }}" type="number" name="stok_tersedia" min="0"
                                         step="1" inputmode="numeric" value="{{ $p->stok_tersedia }}"
-                                        class="w-36 rounded-xl border border-slate-200 py-2 pl-3 pr-12 text-sm focus:border-green-800 focus:outline-none focus:ring-1 focus:ring-green-800">
+                                        style="padding-right: {{ $isiKanan }}"
+                                        class="w-full rounded-xl border border-slate-200 py-2 pl-3 text-sm focus:border-green-800 focus:outline-none focus:ring-1 focus:ring-green-800">
                                     <span
                                         class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-slate-400">{{ $p->satuan }}</span>
                                 </div>
-                                <button type="submit" data-stok-simpan
-                                    class="hidden rounded-xl bg-green-800 px-4 py-2 text-sm font-semibold text-white transition duration-200 hover:bg-green-900">
-                                    Simpan
+                                <button type="submit" data-stok-ok disabled
+                                    class="max-w-0 overflow-hidden whitespace-nowrap rounded-xl bg-green-800 px-0 py-2 text-sm font-semibold text-white opacity-0 transition-all duration-300 hover:bg-green-900 disabled:bg-slate-300 group-focus-within:ml-2 group-focus-within:max-w-24 group-focus-within:px-4 group-focus-within:opacity-100">
+                                    OK
                                 </button>
                             </div>
+                            @if (session('stok_diperbarui') === $p->id)
+                                <p data-gulir="tengah" data-hilang
+                                    class="text-xs font-medium text-green-700 transition-opacity duration-500">Stok berhasil
+                                    diperbarui</p>
+                            @endif
                             @if ($p->stok_tercadang > 0)
                                 <p class="text-xs text-amber-700">{{ $p->stok_tercadang }} {{ $p->satuan }} dicadangkan
                                 </p>
@@ -153,7 +180,7 @@
                     </div>
                 @empty
                     <div class="p-10 text-center">
-                        @if ($hitung['semua'] === 0)
+                        @if (!$adaProduk)
                             <p class="font-bold">Belum ada produk</p>
                             <p class="mt-1 text-sm text-slate-600">Tambahkan produk pertama agar tampil di etalase.</p>
                             <a href="{{ route('petani.produk.create') }}"

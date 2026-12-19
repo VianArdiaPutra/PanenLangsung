@@ -39,9 +39,13 @@ document.addEventListener(
     );
 });
 
-// Banner (sukses atau error) yang punya atribut data-gulir otomatis digulir ke layar.
+// Elemen ber-atribut data-gulir (banner sukses atau error, atau pesan kecil di dalam daftar)
+// digulir ke layar. data-gulir="tengah" menaruhnya di tengah area gulir.
 document.addEventListener("DOMContentLoaded", () => {
-    document
-        .querySelector("[data-gulir]")
-        ?.scrollIntoView({ block: "start", behavior: "smooth" });
+    const target = document.querySelector("[data-gulir]");
+
+    target?.scrollIntoView({
+        block: target.dataset.gulir === "tengah" ? "center" : "start",
+        behavior: "smooth",
+    });
 });

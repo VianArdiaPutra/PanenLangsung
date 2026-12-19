@@ -8,17 +8,74 @@
 
         <x-kartu>
             <div class="flex flex-wrap items-center justify-between gap-3 p-5">
-                <div>
-                    <p class="text-lg font-bold">{{ $user->namaPublik() }}</p>
-                    <p class="text-sm text-slate-500"><span class="capitalize">{{ $user->peran }}</span> &middot;
-                        {{ $user->email }}</p>
+                <div class="flex items-center gap-4">
+                    @if ($user->fotoProfilUrl())
+                        <img src="{{ $user->fotoProfilUrl() }}" alt="Foto profil"
+                            class="h-16 w-16 rounded-full bg-slate-100 object-cover">
+                    @else
+                        <div
+                            class="flex h-16 w-16 items-center justify-center rounded-full bg-green-50 text-2xl font-bold text-green-800">
+                            {{ \Illuminate\Support\Str::of($user->namaPublik())->substr(0, 1)->upper() }}
+                        </div>
+                    @endif
+
+                    <div>
+                        <p class="text-lg font-bold">{{ $user->namaPublik() }}</p>
+                        <p class="text-sm text-slate-500"><span class="capitalize">{{ $user->peran }}</span> &middot;
+                            {{ $user->email }}</p>
+                    </div>
                 </div>
+
                 @if ($user->profilLengkap())
-                    <span class="rounded-lg bg-green-50 px-3 py-1 text-xs font-semibold text-green-800">Profil Lengkap</span>
+                    <span class="rounded-lg bg-green-50 px-3 py-1 text-xs font-semibold text-green-800">Profil
+                        Lengkap</span>
                 @else
                     <span class="rounded-lg bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">Profil Belum
                         Lengkap</span>
                 @endif
+            </div>
+        </x-kartu>
+
+        <x-kartu>
+            <div class="flex flex-col gap-6 p-5 sm:flex-row sm:items-start">
+                @if ($user->fotoProfilUrl())
+                    <img src="{{ $user->fotoProfilUrl() }}" alt="Foto profil"
+                        class="h-32 w-32 shrink-0 rounded-full bg-slate-100 object-cover sm:h-40 sm:w-40">
+                @else
+                    <div
+                        class="flex h-32 w-32 shrink-0 items-center justify-center rounded-full bg-green-50 text-5xl font-bold text-green-800 sm:h-40 sm:w-40">
+                        {{ \Illuminate\Support\Str::of($user->namaPublik())->substr(0, 1)->upper() }}
+                    </div>
+                @endif
+
+                <div class="min-w-0 flex-1 space-y-3">
+                    <h2 class="font-bold">Foto Profil</h2>
+
+                    <form method="POST" action="{{ route('profile.foto.update') }}" enctype="multipart/form-data"
+                        class="space-y-3" data-konfirmasi="Ganti foto profil dengan foto yang dipilih?"
+                        data-konfirmasi-judul="Ganti foto profil">
+                        @csrf
+                        <x-field label="Pilih Foto" name="foto" type="file" accept="image/jpeg,image/png,image/webp"
+                            required :bantuan="'JPG, PNG, atau WebP, maksimal ' .
+                                (int) (config('platform.avatar.maks_kb') / 1024) .
+                                ' MB.'" />
+                        <button type="submit"
+                            class="rounded-xl bg-green-800 px-5 py-2.5 text-sm font-semibold text-white transition duration-200 hover:bg-green-900">
+                            Simpan Foto
+                        </button>
+                    </form>
+
+                    @if ($user->foto_profil)
+                        <form method="POST" action="{{ route('profile.foto.destroy') }}"
+                            data-konfirmasi="Foto profil akan dihapus." data-konfirmasi-judul="Hapus foto profil"
+                            data-konfirmasi-tombol="Ya, hapus" data-konfirmasi-bahaya>
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="text-sm font-semibold text-red-600 hover:underline">Hapus
+                                foto</button>
+                        </form>
+                    @endif
+                </div>
             </div>
         </x-kartu>
 
