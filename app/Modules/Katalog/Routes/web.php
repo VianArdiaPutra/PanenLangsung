@@ -1,8 +1,22 @@
 <?php
 
+use App\Modules\Katalog\Http\Controllers\BerandaController;
+use App\Modules\Katalog\Http\Controllers\EtalaseController;
+use App\Modules\Katalog\Http\Controllers\PetaniPublikController;
 use App\Modules\Katalog\Http\Controllers\ProdukPetaniController;
+use App\Modules\Katalog\Http\Controllers\ProdukPublikController;
 use Illuminate\Support\Facades\Route;
 
+// Publik
+Route::get('/', [BerandaController::class, 'index'])->name('beranda');
+Route::get('/etalase', [EtalaseController::class, 'index'])->name('etalase');
+Route::get('/pojok-surplus', [EtalaseController::class, 'surplus'])->name('pojok-surplus');
+Route::get('/produk/{produk}', [ProdukPublikController::class, 'show'])->whereNumber('produk')->name('produk.show');
+
+// Dibatasi angka agar tidak bentrok dengan /petani/produk (area kelola petani).
+Route::get('/petani/{user}', [PetaniPublikController::class, 'show'])->whereNumber('user')->name('petani.publik');
+
+// Area petani
 Route::middleware(['auth', 'active.user', 'role:petani'])
     ->prefix('petani/produk')
     ->name('petani.produk.')

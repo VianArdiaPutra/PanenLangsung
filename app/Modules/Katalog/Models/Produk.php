@@ -3,6 +3,7 @@
 namespace App\Modules\Katalog\Models;
 
 use App\Modules\Akun\Models\User;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -54,8 +55,8 @@ class Produk extends Model
     }
 
     /**
-     * Produk yang boleh tampil di etalase publik:
-     * aktif, stok ada, dan surplus yang belum lewat batas_segar.
+     * Produk yang boleh tampil di etalase publik: produk aktif, stok ada,
+     * surplus belum lewat batas_segar, dan akun petaninya aktif.
      * Dievaluasi saat query, jadi tanpa cron job.
      */
     public function scopeDiEtalase(Builder $query): Builder
@@ -66,7 +67,8 @@ class Produk extends Model
                 $q->where('is_surplus', false)
                     ->orWhereNull('batas_segar')
                     ->orWhere('batas_segar', '>', now());
-            });
+            })
+            ->whereHas('petani', fn(Builder $p) => $p->where('aktif', true));
     }
 
     public function scopeSurplus(Builder $query): Builder
@@ -74,8 +76,7 @@ class Produk extends Model
         return $query->where('is_surplus', true);
     }
 
-
-    /** Kebalikan dari diEtalase(): nonaktif, stok habis, atau surplus yang sudah lewat batas segar. */
+    /** Untuk daftar milik petani: nonaktif, stok habis, atau surplus yang sudah lewat batas segar. */
     public function scopeTidakTayang(Builder $query): Builder
     {
         return $query->where(function (Builder $q) {
@@ -101,6 +102,25 @@ class Produk extends Model
     public function lewatBatasSegar(): bool
     {
         return $this->is_surplus && $this->batas_segar !== null && $this->batas_segar->isPast();
+    }
+
+    /** Contoh: "Cepat rusak". */
+    public function labelAlasan(): ?string
+    {
+        return $this->alasan_surplus ? ucfirst(str_replace('_', ' ', $this->alasan_surplus)) : null;
+    }
+
+    /** Sisa waktu menuju batas segar, contoh "1 hari 3 jam". Null bila bukan surplus atau sudah lewat. */
+    public function sisaWaktu(): ?string
+    {
+        if (! $this->is_surplus || $this->batas_segar === null || $this->batas_segar->isPast()) {
+            return null;
+        }
+
+        return $this->batas_segar->diffForHumans([
+            'syntax' => CarbonInterface::DIFF_ABSOLUTE,
+            'parts' => 2,
+        ]);
     }
 
     /** tayang | lewat_batas_segar | stok_habis | nonaktif */

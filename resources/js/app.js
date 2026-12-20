@@ -5,5 +5,7 @@ import "./konfirmasi";
 import "./tanggal";
 import "./produk-form";
 import "./stok-cepat";
+import "./filter";
+import "./form-pesanan";
 
 document.addEventListener("DOMContentLoaded", initWilayah);
