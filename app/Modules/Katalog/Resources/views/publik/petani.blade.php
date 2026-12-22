@@ -7,7 +7,7 @@
 @endsection
 
 @section('content')
-    <div class="mx-auto max-w-6xl space-y-6 px-4 pb-10 pt-4">
+    <div class="mx-auto max-w-screen-2xl space-y-6 px-4 pb-10 pt-4">
         {{-- Identitas lapak: tanpa HP, alamat, atau tautan Maps --}}
         <x-kartu>
             <div class="flex flex-col gap-5 p-5 sm:flex-row sm:items-center">

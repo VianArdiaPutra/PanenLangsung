@@ -13,13 +13,13 @@ class BerandaController extends Controller
         $surplus = Produk::diEtalase()->surplus()
             ->with('petani.kabupatenKota')
             ->orderBy('batas_segar')
-            ->limit(6)
+            ->limit(5)
             ->get();
 
         $terbaru = Produk::diEtalase()->where('is_surplus', false)
             ->with('petani.kabupatenKota')
             ->latest()
-            ->limit(8)
+            ->limit(10)
             ->get();
 
         return view('katalog::publik.beranda', compact('surplus', 'terbaru'));

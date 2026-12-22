@@ -4,6 +4,7 @@ use App\Modules\Akun\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Modules\Akun\Http\Controllers\Auth\PasswordController;
 use App\Modules\Akun\Http\Controllers\Auth\RegisteredUserController;
 use App\Modules\Akun\Http\Controllers\BukaLapakController;
+use App\Modules\Akun\Http\Controllers\DistributorPublikController;
 use App\Modules\Akun\Http\Controllers\FotoProfilController;
 use App\Modules\Akun\Http\Controllers\HalamanStatisController;
 use App\Modules\Akun\Http\Controllers\KeamananController;
@@ -19,10 +20,15 @@ Route::get('/syarat-ketentuan', [HalamanStatisController::class, 'show'])
 Route::get('/api/wilayah/kabupaten/{provinsi}', [WilayahController::class, 'kabupaten'])
     ->name('api.wilayah.kabupaten');
 
+Route::get('/distributor', [DistributorPublikController::class, 'index'])->name('distributor.index');
+Route::get('/distributor/{user}', [DistributorPublikController::class, 'show'])
+    ->whereNumber('user')
+    ->name('distributor.publik');
+
 // Tamu: daftar dan masuk
 Route::middleware('guest')->group(function () {
     Route::get('register', [RegisteredUserController::class, 'create'])->name('register');
-    Route::post('register', [RegisteredUserController::class, 'store']);
+    Route::post('register', [RegisteredUserController::class, 'store'])->middleware('throttle:10,1');
 
     Route::get('login', [AuthenticatedSessionController::class, 'create'])->name('login');
     Route::post('login', [AuthenticatedSessionController::class, 'store']);

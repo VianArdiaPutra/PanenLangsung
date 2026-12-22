@@ -2,19 +2,9 @@
 
 @section('title', 'Pojok Surplus')
 
-@section('breadcrumb')
-    <x-breadcrumb :items="[['label' => 'Pojok Surplus']]" />
-@endsection
-
 @section('content')
     @php
-        $chip =
-            ['' => 'Semua'] +
-            collect(config('platform.surplus.alasan'))
-                ->mapWithKeys(fn($k) => [$k => ucfirst(str_replace('_', ' ', $k))])
-                ->all();
-
-        // Filter lain dibawa saat berpindah chip.
+        // Filter lain dibawa saat berpindah tab alasan.
         $bawa = array_filter([
             'q' => $f['q'],
             'kategori' => $f['kategori'],
@@ -22,9 +12,18 @@
             'kabupaten' => $f['kabupaten'],
             'urut' => $f['urut'] !== 'mepet' ? $f['urut'] : null,
         ]);
+
+        $tab = [['label' => 'Semua', 'url' => route('pojok-surplus', $bawa), 'aktif' => !$f['alasan']]];
+        foreach (config('platform.surplus.alasan') as $alasan) {
+            $tab[] = [
+                'label' => ucfirst(str_replace('_', ' ', $alasan)),
+                'url' => route('pojok-surplus', $bawa + ['alasan' => $alasan]),
+                'aktif' => $f['alasan'] === $alasan,
+            ];
+        }
     @endphp
 
-    <div class="mx-auto max-w-6xl px-4 pb-10 pt-4">
+    <div class="mx-auto max-w-screen-2xl px-4 pb-10 pt-8">
         <div class="flex items-center justify-between gap-3">
             <div>
                 <h1 class="text-2xl font-bold">Pojok Surplus</h1>
@@ -37,14 +36,7 @@
             </button>
         </div>
 
-        <nav class="mt-5 flex gap-2 overflow-x-auto pb-1">
-            @foreach ($chip as $kunci => $label)
-                <a href="{{ route('pojok-surplus', $bawa + ($kunci !== '' ? ['alasan' => $kunci] : [])) }}"
-                    class="shrink-0 rounded-full border px-4 py-2 text-sm font-semibold transition duration-200 {{ ($f['alasan'] ?? '') === (string) $kunci ? 'border-yellow-500 bg-yellow-500 text-slate-900' : 'border-slate-200 bg-white text-slate-700 hover:bg-yellow-100' }}">
-                    {{ $label }}
-                </a>
-            @endforeach
-        </nav>
+        <x-tab-garis :items="$tab" />
 
         <div class="mt-6 grid gap-6 lg:grid-cols-[16rem_1fr]">
             @include('katalog::publik._filter', [
@@ -70,7 +62,8 @@
                         </div>
                     </x-kartu>
                 @else
-                    <div class="grid grid-cols-2 gap-4 md:grid-cols-3">
+                    <div
+                        class="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
                         @foreach ($produk as $p)
                             <x-kartu-produk :produk="$p" />
                         @endforeach

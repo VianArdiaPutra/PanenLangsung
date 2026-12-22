@@ -1,6 +1,7 @@
 {{--
     Panel filter Etalase dan Pojok Surplus.
-    Variabel: $aksi (tujuan form), $f (filter aktif), $kategori, $provinsi, $opsiUrut, $denganPanen
+    Variabel: $aksi, $f (filter aktif), $kategori, $provinsi, $opsiUrut, $denganPanen,
+    $denganTipe (opsional: tampilkan Tipe Produk), $kategoriTab (opsional: kategori dipilih lewat tab, bukan dropdown)
 --}}
 <aside data-filter-panel class="hidden lg:block">
     <form method="GET" action="{{ $aksi }}" class="space-y-4 rounded-2xl border border-slate-200 bg-white p-4"
@@ -9,9 +10,19 @@
             <input type="hidden" name="alasan" value="{{ $f['alasan'] }}">
         @endif
 
+        @if (!empty($kategoriTab) && $f['kategori'])
+            <input type="hidden" name="kategori" value="{{ $f['kategori'] }}">
+        @endif
+
         <x-field label="Cari" name="q" :value="$f['q']" placeholder="Nama produk atau toko" />
 
-        <x-field label="Kategori" name="kategori" :value="$f['kategori']" kosong="Semua kategori" :pilihan="$kategori" />
+        @if (empty($kategoriTab))
+            <x-field label="Kategori" name="kategori" :value="$f['kategori']" kosong="Semua kategori" :pilihan="$kategori" />
+        @endif
+
+        @if (!empty($denganTipe))
+            <x-field label="Tipe Produk" name="tipe" :value="$f['tipe']" kosong="Semua tipe" :pilihan="['reguler' => 'Reguler', 'surplus' => 'Pojok Surplus']" />
+        @endif
 
         <x-field label="Provinsi" name="provinsi" :value="$f['provinsi']" data-wilayah-provinsi kosong="Semua provinsi"
             :pilihan="$provinsi" />

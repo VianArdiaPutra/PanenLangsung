@@ -28,10 +28,20 @@ class ProdukPublikController extends Controller
 
         $produk->load('petani.kabupatenKota.provinsi', 'kategori');
 
+        // Produk serupa: kategori yang sama, selain produk ini.
+        $serupa = Produk::diEtalase()
+            ->where('kategori_produk_id', $produk->kategori_produk_id)
+            ->whereKeyNot($produk->getKey())
+            ->with('petani.kabupatenKota', 'kategori')
+            ->latest()
+            ->limit(10)
+            ->get();
+
         return view('katalog::publik.produk', [
             'produk' => $produk,
             'mode' => $mode,
             'tayang' => $tayang,
+            'serupa' => $serupa,
             'wilayah' => $produk->petani->kabupatenKota?->wilayahLengkap(),
         ]);
     }

@@ -103,7 +103,7 @@
         </aside>
 
         <div class="flex min-w-0 flex-1 flex-col">
-            {{-- Bar atas khusus HP: tombol menu --}}
+            {{-- Bar atas khusus HP: tombol menu dan pintasan ke beranda --}}
             <header class="flex h-14 shrink-0 items-center gap-3 border-b border-slate-200 bg-white px-4 md:hidden">
                 <button id="sidebar-tombol" type="button" aria-label="Buka menu"
                     class="rounded-xl border border-slate-200 p-2 text-slate-700">
@@ -112,6 +112,13 @@
                     </svg>
                 </button>
                 <span class="font-bold text-green-800">{{ config('app.name') }}</span>
+                <a href="{{ url('/') }}"
+                    class="ml-auto inline-flex items-center gap-1 text-sm font-medium text-slate-500 transition duration-200 hover:text-green-800">
+                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                    </svg>
+                    Beranda
+                </a>
             </header>
 
             <main
@@ -120,11 +127,22 @@ pb-24 md:pb-24
 @endif @hasSection('aksi_bawah')
 pb-24 md:pb-8
 @endif">
-                <div class="mb-5 shrink-0">
-                    <h1 class="text-2xl font-bold">@yield('judul', 'Dashboard')</h1>
-                    @hasSection('subjudul')
-                        <p class="mt-1 text-sm text-slate-600">@yield('subjudul')</p>
-                    @endif
+                <div class="mb-5 flex shrink-0 items-start justify-between gap-4">
+                    <div>
+                        <h1 class="text-2xl font-bold">@yield('judul', 'Dashboard')</h1>
+                        @hasSection('subjudul')
+                            <p class="mt-1 text-sm text-slate-600">@yield('subjudul')</p>
+                        @endif
+                    </div>
+
+                    {{-- Pintasan kembali ke beranda (layar lebar; di HP ada di bar atas) --}}
+                    <a href="{{ url('/') }}"
+                        class="hidden shrink-0 items-center gap-1 pt-1.5 text-sm font-medium text-slate-500 transition duration-200 hover:text-green-800 md:inline-flex">
+                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                        </svg>
+                        Beranda
+                    </a>
                 </div>
 
                 @if (session('status'))

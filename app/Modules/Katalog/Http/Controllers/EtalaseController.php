@@ -10,12 +10,15 @@ use Illuminate\View\View;
 
 class EtalaseController extends Controller
 {
+    /** Etalase memuat semua produk (reguler dan surplus); filter Tipe Produk bisa mempersempit. */
     public function index(Request $request, PencarianProduk $pencarian): View
     {
         $f = $pencarian->dariRequest($request, ['terbaru', 'harga_terendah', 'harga_tertinggi'], 'terbaru');
 
         $produk = $pencarian
-            ->terapkan(Produk::diEtalase()->where('is_surplus', false)->with('petani.kabupatenKota'), $f)
+            ->terapkan(Produk::diEtalase()->with('petani.kabupatenKota', 'kategori'), $f)
+            ->when($f['tipe'] === 'reguler', fn($q) => $q->where('is_surplus', false))
+            ->when($f['tipe'] === 'surplus', fn($q) => $q->where('is_surplus', true))
             ->when($f['urut'] === 'terbaru', fn($q) => $q->latest())
             ->when($f['urut'] === 'harga_terendah', fn($q) => $q->orderBy('harga'))
             ->when($f['urut'] === 'harga_tertinggi', fn($q) => $q->orderByDesc('harga'))

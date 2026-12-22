@@ -14,7 +14,7 @@ use InvalidArgumentException;
  */
 class ImageService
 {
-    private const MAKS_PIKSEL = 40_000_000;
+    private const MAKS_PIKSEL = 16_000_000;
 
     /** Foto produk: disk public (boleh diakses publik). */
     public function simpanProduk(UploadedFile $file): string

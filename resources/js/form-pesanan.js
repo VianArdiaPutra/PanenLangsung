@@ -15,7 +15,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const total = form.querySelector("[data-total]");
     const tombol = form.querySelector("[data-pesan-tombol]");
     const info = form.querySelector("[data-pesan-info]");
-    const rupiah = (n) => "Rp" + Math.round(n).toLocaleString("id-ID");
+    const rupiah = (n) => "Rp " + Math.round(n).toLocaleString("id-ID");
 
     const hitung = () => {
         const qty = Math.floor(Number(jumlah.value));
