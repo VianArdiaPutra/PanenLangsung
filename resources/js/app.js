@@ -7,5 +7,6 @@ import "./produk-form";
 import "./stok-cepat";
 import "./filter";
 import "./form-pesanan";
+import "./scroll-tak-hingga";
 
 document.addEventListener("DOMContentLoaded", initWilayah);

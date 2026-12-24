@@ -1,9 +1,11 @@
 @extends('layouts.public')
 
-@section('title', 'Pojok Surplus')
+@section('title', 'Diskon Panen')
 
 @section('content')
     @php
+        $diskon = config('platform.surplus.diskon_minimal_persen');
+
         // Filter lain dibawa saat berpindah tab alasan.
         $bawa = array_filter([
             'q' => $f['q'],
@@ -23,15 +25,24 @@
         }
     @endphp
 
-    <div class="mx-auto max-w-screen-2xl px-4 pb-10 pt-8">
-        <div class="flex items-center justify-between gap-3">
-            <div>
-                <h1 class="text-2xl font-bold">Pojok Surplus</h1>
-                <p class="mt-1 text-sm text-slate-600">Diskon minimal {{ config('platform.surplus.diskon_minimal_persen') }}%
-                    untuk produk dengan batas segar tertentu.</p>
-            </div>
+    <x-strip-langkah :langkah="[
+        ['Pilih alasan diskon:', 'cepat rusak, tidak lolos grade, atau kelebihan panen.'],
+        ['Perhatikan sisa waktu segar', 'agar produk sampai ke Anda dalam kondisi terbaik.'],
+        ['Pesan lebih hemat', 'dengan potongan minimal ' . $diskon . '% langsung dari petani.'],
+    ]" />
+
+    <x-hero-halaman judul="Diskon Panen — Hemat minimal {{ $diskon }}%, bantu kurangi sisa panen"
+        deskripsi="Hasil panen yang masih layak dikonsumsi dengan batas segar yang tertera jelas, dijual lebih hemat langsung oleh petani agar tidak terbuang percuma."
+        gambar="hero-diskon" alt="Keranjang sayur dan buah segar">
+        <a href="#produk"
+            class="rounded-xl bg-green-800 px-5 py-2.5 text-sm font-semibold text-white transition duration-200 hover:bg-green-900 active:scale-[0.98]">Lihat
+            Produk Diskon</a>
+    </x-hero-halaman>
+
+    <div id="produk" class="mx-auto max-w-screen-2xl scroll-mt-20 px-4 pb-10 pt-8">
+        <div class="flex justify-end lg:hidden">
             <button type="button" data-filter-tombol
-                class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 lg:hidden">
+                class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700">
                 Filter
             </button>
         </div>
@@ -53,7 +64,7 @@
                 @if ($produk->isEmpty())
                     <x-kartu>
                         <div class="p-10 text-center">
-                            <p class="font-bold">Belum ada produk surplus yang cocok</p>
+                            <p class="font-bold">Belum ada produk diskon yang cocok</p>
                             <p class="mt-1 text-sm text-slate-600">Coba ubah filter atau kembali lagi nanti.</p>
                             <a href="{{ route('pojok-surplus') }}"
                                 class="mt-4 inline-block rounded-xl bg-green-800 px-5 py-2.5 text-sm font-semibold text-white transition duration-200 hover:bg-green-900">
@@ -62,14 +73,22 @@
                         </div>
                     </x-kartu>
                 @else
-                    <div
+                    <p class="mb-3 text-sm text-slate-500">Menampilkan <span data-hitung>{{ $produk->count() }}</span> dari
+                        {{ $produk->total() }} produk</p>
+
+                    <div data-scroll-tak-hingga data-berikutnya="{{ $produk->nextPageUrl() }}"
                         class="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
-                        @foreach ($produk as $p)
-                            <x-kartu-produk :produk="$p" />
-                        @endforeach
+                        @include('katalog::publik._daftar-kartu', [
+                            'produk' => $produk,
+                            'denganStok' => false,
+                        ])
                     </div>
 
-                    <div class="mt-6">{{ $produk->links() }}</div>
+                    <div data-sentinel class="h-6"></div>
+                    <p data-status class="pb-6 text-center text-sm text-slate-500"></p>
+                    <noscript>
+                        <div class="mt-6">{{ $produk->links() }}</div>
+                    </noscript>
                 @endif
             </div>
         </div>

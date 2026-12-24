@@ -11,7 +11,7 @@
         </a>
         <a href="{{ route('etalase') }}"
             class="rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition duration-200 hover:bg-slate-100">
-            Lihat Etalase
+            Lihat Pasar Tani
         </a>
     </div>
 </div>

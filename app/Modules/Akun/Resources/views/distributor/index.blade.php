@@ -1,21 +1,31 @@
 @extends('layouts.public')
 
-@section('title', 'Distributor')
+@section('title', 'Mitra Grosir')
 
 @section('content')
-    <div class="mx-auto max-w-screen-2xl px-4 pb-10 pt-4">
-        <div class="flex items-center justify-between gap-3">
-            <div>
-                <h1 class="text-2xl font-bold">Distributor</h1>
-                <p class="mt-1 text-sm text-slate-600">Cari distributor yang membeli hasil panen dalam jumlah besar.</p>
-            </div>
+    <x-strip-langkah :langkah="[
+        ['Isi jumlah pasokan Anda (kg)', 'untuk melihat mitra yang sanggup menampung hasil panen sebanyak itu.'],
+        ['Cocokkan kategori dan kota', 'agar pengiriman hasil panen lebih efisien.'],
+        ['Lihat profil mitra', 'yang berlencana Profil Lengkap sebagai tanda data usahanya terisi.'],
+    ]" />
+
+    <x-hero-halaman judul="Mitra Grosir — Jual hasil panen dalam jumlah besar"
+        deskripsi="Temukan distributor yang siap menyerap hasil panen petani Pulau Jawa, baik secara rutin maupun musiman."
+        gambar="hero-grosir" alt="Peti sayur dan buah di gudang distributor">
+        <a href="#mitra"
+            class="rounded-xl bg-green-800 px-5 py-2.5 text-sm font-semibold text-white transition duration-200 hover:bg-green-900 active:scale-[0.98]">Cari
+            Mitra Grosir</a>
+    </x-hero-halaman>
+
+    <div id="mitra" class="mx-auto max-w-screen-2xl scroll-mt-20 px-4 pb-10 pt-8">
+        <div class="flex justify-end lg:hidden">
             <button type="button" data-filter-tombol
-                class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 lg:hidden">
+                class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700">
                 Filter
             </button>
         </div>
 
-        <div class="mt-6 grid gap-6 lg:grid-cols-[16rem_1fr]">
+        <div class="mt-6 grid gap-6 lg:mt-0 lg:grid-cols-[16rem_1fr]">
             <aside data-filter-panel class="hidden lg:block">
                 <form method="GET" action="{{ route('distributor.index') }}"
                     class="space-y-4 rounded-2xl border border-slate-200 bg-white p-4" data-wilayah
@@ -32,7 +42,7 @@
                         kosong="Pilih provinsi dulu" />
 
                     <x-field label="Pasokan saya (kg)" name="pasokan" type="number" min="1" :value="$f['pasokan']"
-                        bantuan="Tampilkan distributor yang sanggup menampung jumlah ini." />
+                        placeholder="Contoh: 500" bantuan="Tampilkan mitra yang sanggup menampung jumlah ini." />
 
                     <div class="flex items-center gap-3">
                         <button type="submit"
@@ -49,7 +59,7 @@
                 @if ($distributor->isEmpty())
                     <x-kartu>
                         <div class="p-10 text-center">
-                            <p class="font-bold">Distributor tidak ditemukan</p>
+                            <p class="font-bold">Mitra grosir tidak ditemukan</p>
                             <p class="mt-1 text-sm text-slate-600">Coba ubah kata kunci atau filter Anda.</p>
                             <a href="{{ route('distributor.index') }}"
                                 class="mt-4 inline-block rounded-xl bg-green-800 px-5 py-2.5 text-sm font-semibold text-white transition duration-200 hover:bg-green-900">

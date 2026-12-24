@@ -23,8 +23,8 @@
 
         @if ($edit && $produk->lewatBatasSegar())
             <div class="rounded-xl bg-yellow-100 px-4 py-3 text-sm text-slate-900">
-                Batas segar produk ini sudah lewat, sehingga tidak tampil di etalase. Perbarui batas segar atau hilangkan
-                centang Pojok Surplus.
+                Batas segar produk ini sudah lewat, sehingga tidak tampil di Pasar Tani. Perbarui batas segar atau hilangkan
+                centang Diskon Panen.
             </div>
         @endif
 
@@ -70,7 +70,7 @@
                     <span>
                         <span class="block text-sm font-semibold">Centang jika produk ini cepat rusak, tidak lolos grade,
                             atau kelebihan panen</span>
-                        <span class="block text-xs text-slate-700">Produk akan dijual di Pojok Surplus dengan diskon minimal
+                        <span class="block text-xs text-slate-700">Produk akan dijual di Diskon Panen dengan diskon minimal
                             {{ config('platform.surplus.diskon_minimal_persen') }}% dari harga normal.</span>
                     </span>
                 </label>
@@ -90,7 +90,7 @@
                         kosong="Pilih alasan" :pilihan="$daftarAlasan" />
                     <x-field label="Batas Segar" name="batas_segar" type="text" data-tanggal-waktu data-min="today"
                         data-wajib autocomplete="off" :value="$produk->batas_segar?->format('Y-m-d H:i')"
-                        bantuan="Setelah lewat, produk otomatis hilang dari etalase." />
+                        bantuan="Setelah lewat, produk otomatis hilang dari Pasar Tani." />
                 </div>
 
                 <x-field label="Metode Serah Terima" name="metode" :value="$produk->metode" required kosong="Pilih metode"
@@ -115,7 +115,7 @@
                     <input type="checkbox" name="aktif" value="1" @checked($aktif)
                         class="mt-1 rounded border-slate-300 text-green-800 focus:ring-green-800">
                     <span>
-                        <span class="block text-sm font-semibold">Centang untuk menayangkan produk di etalase</span>
+                        <span class="block text-sm font-semibold">Centang untuk menayangkan produk di Pasar Tani</span>
                         <span class="block text-xs text-slate-500">Hilangkan centang jika ingin berhenti menerima pesanan
                             baru. Pesanan yang sudah masuk tetap bisa diproses.</span>
                     </span>

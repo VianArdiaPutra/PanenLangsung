@@ -5,7 +5,7 @@
 @section('breadcrumb')
     <x-breadcrumb :items="[
         [
-            'label' => $produk->is_surplus ? 'Pojok Surplus' : 'Etalase',
+            'label' => $produk->is_surplus ? 'Diskon Panen' : 'Pasar Tani',
             'url' => route($produk->is_surplus ? 'pojok-surplus' : 'etalase'),
         ],
         ['label' => $produk->nama],
@@ -45,7 +45,7 @@
     <div class="mx-auto max-w-screen-2xl px-4 pb-10 pt-4">
         @unless ($tayang)
             <div class="mb-4 rounded-xl bg-slate-100 px-4 py-3 text-sm text-slate-700">
-                Produk ini sedang tidak tayang di etalase. Halaman ini hanya dapat dibuka oleh pemilik produk dan admin.
+                Produk ini sedang tidak tayang di Pasar Tani. Halaman ini hanya dapat dibuka oleh pemilik produk dan admin.
             </div>
         @endunless
 

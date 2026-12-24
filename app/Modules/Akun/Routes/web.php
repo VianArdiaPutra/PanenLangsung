@@ -20,8 +20,8 @@ Route::get('/syarat-ketentuan', [HalamanStatisController::class, 'show'])
 Route::get('/api/wilayah/kabupaten/{provinsi}', [WilayahController::class, 'kabupaten'])
     ->name('api.wilayah.kabupaten');
 
-Route::get('/distributor', [DistributorPublikController::class, 'index'])->name('distributor.index');
-Route::get('/distributor/{user}', [DistributorPublikController::class, 'show'])
+Route::get('/mitra-grosir', [DistributorPublikController::class, 'index'])->name('distributor.index');
+Route::get('/mitra-grosir/{user}', [DistributorPublikController::class, 'show'])
     ->whereNumber('user')
     ->name('distributor.publik');
 

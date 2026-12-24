@@ -2,7 +2,7 @@
 
 @section('title', 'Produk Saya')
 @section('judul', 'Produk Saya')
-@section('subjudul', 'Kelola produk reguler dan Pojok Surplus milik lapak Anda.')
+@section('subjudul', 'Kelola produk reguler dan Diskon Panen milik lapak Anda.')
 @section('isi_penuh', '1')
 
 @section('content')
@@ -11,7 +11,7 @@
             'semua' => ['Semua', $hitung['semua']],
             'tayang' => ['Tayang', $hitung['tayang']],
             'tidak-tayang' => ['Tidak tayang', $hitung['tidak-tayang']],
-            'surplus' => ['Pojok Surplus', $hitung['surplus']],
+            'surplus' => ['Diskon Panen', $hitung['surplus']],
         ];
 
         // Semua kolom stok selebar nilai terpanjang di halaman ini.
@@ -155,7 +155,7 @@
                         <div class="flex shrink-0 items-center gap-4 text-sm font-semibold">
                             @unless ($p->aktif)
                                 <form method="POST" action="{{ route('petani.produk.tayang', $p) }}"
-                                    data-konfirmasi="Tayangkan {{ $p->nama }} di etalase?"
+                                    data-konfirmasi="Tayangkan {{ $p->nama }} di Pasar Tani?"
                                     data-konfirmasi-judul="Tayangkan produk">
                                     @csrf
                                     @method('PATCH')
@@ -169,7 +169,7 @@
                             <a href="{{ route('petani.produk.edit', $p) }}" class="text-green-800 hover:underline">Ubah</a>
 
                             <form method="POST" action="{{ route('petani.produk.destroy', $p) }}"
-                                data-konfirmasi="Hapus produk {{ $p->nama }}? Produk akan hilang dari etalase dan tidak bisa dikembalikan."
+                                data-konfirmasi="Hapus produk {{ $p->nama }}? Produk akan hilang dari Pasar Tani dan tidak bisa dikembalikan."
                                 data-konfirmasi-judul="Hapus produk" data-konfirmasi-tombol="Ya, hapus"
                                 data-konfirmasi-bahaya>
                                 @csrf
@@ -182,7 +182,7 @@
                     <div class="p-10 text-center">
                         @if (!$adaProduk)
                             <p class="font-bold">Belum ada produk</p>
-                            <p class="mt-1 text-sm text-slate-600">Tambahkan produk pertama agar tampil di etalase.</p>
+                            <p class="mt-1 text-sm text-slate-600">Tambahkan produk pertama agar tampil di Pasar Tani.</p>
                             <a href="{{ route('petani.produk.create') }}"
                                 class="mt-4 inline-block rounded-xl bg-green-800 px-5 py-3 text-sm font-semibold text-white transition duration-200 hover:bg-green-900">
                                 Tambah Produk Pertama

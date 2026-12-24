@@ -1,5 +1,5 @@
 {{--
-    Panel filter Etalase dan Pojok Surplus.
+    Panel filter Pasar Tani dan Diskon Panen.
     Variabel: $aksi, $f (filter aktif), $kategori, $provinsi, $opsiUrut, $denganPanen,
     $denganTipe (opsional: tampilkan Tipe Produk), $kategoriTab (opsional: kategori dipilih lewat tab, bukan dropdown)
 --}}
@@ -21,7 +21,7 @@
         @endif
 
         @if (!empty($denganTipe))
-            <x-field label="Tipe Produk" name="tipe" :value="$f['tipe']" kosong="Semua tipe" :pilihan="['reguler' => 'Reguler', 'surplus' => 'Pojok Surplus']" />
+            <x-field label="Tipe Produk" name="tipe" :value="$f['tipe']" kosong="Semua tipe" :pilihan="['reguler' => 'Reguler', 'surplus' => 'Diskon Panen']" />
         @endif
 
         <x-field label="Provinsi" name="provinsi" :value="$f['provinsi']" data-wilayah-provinsi kosong="Semua provinsi"

@@ -4,7 +4,7 @@
 
 @section('breadcrumb')
     <x-breadcrumb :items="[
-        ['label' => 'Distributor', 'url' => route('distributor.index')],
+        ['label' => 'Mitra Grosir', 'url' => route('distributor.index')],
         ['label' => $distributor->namaPublik()],
     ]" />
 @endsection

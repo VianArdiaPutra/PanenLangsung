@@ -9,9 +9,10 @@ use Illuminate\Support\Facades\Route;
 
 // Publik
 Route::get('/', [BerandaController::class, 'index'])->name('beranda');
-Route::get('/etalase', [EtalaseController::class, 'index'])->name('etalase');
-Route::get('/pojok-surplus', [EtalaseController::class, 'surplus'])->name('pojok-surplus');
+Route::get('/pasar-tani', [EtalaseController::class, 'index'])->name('etalase');
+Route::get('/diskon-panen', [EtalaseController::class, 'surplus'])->name('pojok-surplus');
 Route::get('/produk/{produk}', [ProdukPublikController::class, 'show'])->whereNumber('produk')->name('produk.show');
+
 
 // Dibatasi angka agar tidak bentrok dengan /petani/produk (area kelola petani).
 Route::get('/petani/{user}', [PetaniPublikController::class, 'show'])->whereNumber('user')->name('petani.publik');

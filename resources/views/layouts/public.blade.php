@@ -1,11 +1,29 @@
 @php
     $menuPublik = collect([
-        ['label' => 'Etalase', 'route' => 'etalase', 'aktif' => 'etalase'],
-        ['label' => 'Pojok Surplus', 'route' => 'pojok-surplus', 'aktif' => 'pojok-surplus'],
-        ['label' => 'Distributor', 'route' => 'distributor.index', 'aktif' => 'distributor.*'],
+        ['label' => 'Pasar Tani', 'route' => 'etalase', 'aktif' => 'etalase'],
+        ['label' => 'Diskon Panen', 'route' => 'pojok-surplus', 'aktif' => 'pojok-surplus'],
+        ['label' => 'Mitra Grosir', 'route' => 'distributor.index', 'aktif' => 'distributor.*'],
     ])->filter(fn($m) => \Illuminate\Support\Facades\Route::has($m['route']));
 
+    $menuKategori = $menuKategori ?? [];
     $pengguna = auth()->user();
+
+    // Kolom cari menyesuaikan halaman yang sedang dibuka.
+    $cari = match (true) {
+        request()->routeIs('pojok-surplus') => [
+            'aksi' => route('pojok-surplus'),
+            'info' => 'Cari produk diskon atau nama toko...',
+        ],
+        request()->routeIs('distributor.*') => [
+            'aksi' => route('distributor.index'),
+            'info' => 'Cari nama usaha, komoditas, atau kota...',
+        ],
+        default => [
+            'aksi' => route('etalase'),
+            'info' => 'Cari sayur, beras, buah, atau nama toko...',
+        ],
+    };
+    $nilaiCari = request()->routeIs('etalase', 'pojok-surplus', 'distributor.index') ? request('q') : '';
 @endphp
 <!DOCTYPE html>
 <html lang="id">
@@ -30,33 +48,55 @@
     {{-- Header menempel di atas saat digulir; kolom cari ikut menempel --}}
     <header class="sticky top-0 z-30 border-b border-slate-200 bg-white">
         <div
-            class="mx-auto flex max-w-screen-2xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 md:h-16 md:flex-nowrap md:py-0">
+            class="mx-auto flex max-w-screen-2xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 lg:h-16 lg:flex-nowrap lg:py-0">
             <a href="{{ url('/') }}"
-                class="mr-auto text-lg font-bold text-green-800 md:mr-2">{{ config('app.name') }}</a>
+                class="mr-auto text-lg font-bold text-green-800 lg:mr-0">{{ config('app.name') }}</a>
 
-            <nav class="hidden items-center gap-6 text-sm font-semibold md:flex md:flex-1 md:justify-center">
+            <nav class="hidden items-center gap-6 text-sm font-semibold lg:flex">
                 @foreach ($menuPublik as $m)
                     <a href="{{ route($m['route']) }}"
                         class="transition duration-200 {{ request()->routeIs($m['aktif']) ? 'text-green-800' : 'text-slate-600 hover:text-green-800' }}">
                         {{ $m['label'] }}
                     </a>
                 @endforeach
+
+                {{-- Dropdown kategori: terbuka saat disentuh kursor atau difokus (keyboard) --}}
+                @if ($menuKategori)
+                    <div class="group relative">
+                        <button type="button"
+                            class="inline-flex items-center gap-1 transition duration-200 group-hover:text-green-800 group-focus-within:text-green-800 {{ request()->routeIs('etalase') && request('kategori') ? 'text-green-800' : 'text-slate-600' }}">
+                            Kategori
+                            <svg class="h-3.5 w-3.5 transition duration-200 group-hover:rotate-180 group-focus-within:rotate-180"
+                                fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6" />
+                            </svg>
+                        </button>
+                        <div
+                            class="invisible absolute left-0 top-full z-40 pt-2 opacity-0 transition duration-200 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+                            <div class="w-56 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg">
+                                @foreach ($menuKategori as $id => $nama)
+                                    <a href="{{ route('etalase', ['kategori' => $id]) }}"
+                                        class="block rounded-lg px-3 py-2 text-sm font-medium text-slate-700 transition duration-200 hover:bg-green-50 hover:text-green-800">{{ $nama }}</a>
+                                @endforeach
+                            </div>
+                        </div>
+                    </div>
+                @endif
             </nav>
 
-            {{-- Kolom cari: baris sendiri di HP, di tengah-kanan pada layar lebar --}}
-            <form method="GET" action="{{ route('etalase') }}" role="search"
-                class="order-last w-full md:order-none md:w-64">
-                <label for="cari-header" class="sr-only">Cari produk atau toko</label>
+            {{-- Kolom cari: baris sendiri di layar kecil, memenuhi sisa ruang di layar lebar --}}
+            <form method="GET" action="{{ $cari['aksi'] }}" role="search"
+                class="order-last w-full lg:order-none lg:w-auto lg:flex-1">
+                <label for="cari-header" class="sr-only">Cari</label>
                 <div class="relative">
                     <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
                         fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round"
                             d="m21 21-4.35-4.35M17 11a6 6 0 1 1-12 0 6 6 0 0 1 12 0Z" />
                     </svg>
-                    <input id="cari-header" type="search" name="q" maxlength="100"
-                        value="{{ request()->routeIs('etalase', 'pojok-surplus') ? request('q') : '' }}"
-                        placeholder="Cari produk atau toko"
-                        class="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-sm placeholder:text-slate-400 focus:border-green-800 focus:bg-white focus:outline-none focus:ring-1 focus:ring-green-800">
+                    <input id="cari-header" type="search" name="q" maxlength="100" value="{{ $nilaiCari }}"
+                        placeholder="{{ $cari['info'] }}"
+                        class="w-full rounded-xl border border-transparent bg-slate-100 py-2 pl-9 pr-3 text-sm placeholder:text-slate-400 focus:border-green-800 focus:bg-white focus:outline-none focus:ring-1 focus:ring-green-800">
                 </div>
             </form>
 
@@ -75,7 +115,7 @@
                         @endif
                     </a>
                 @else
-                    <div class="hidden items-center gap-2 md:flex">
+                    <div class="hidden items-center gap-2 sm:flex">
                         <a href="{{ route('login') }}"
                             class="rounded-xl px-4 py-2 text-sm font-semibold text-green-800 transition duration-200 hover:bg-green-50">Masuk</a>
                         <a href="{{ route('register') }}"
@@ -84,7 +124,7 @@
                 @endif
 
                 <button id="menu-tombol" type="button" aria-label="Buka menu"
-                    class="rounded-xl border border-slate-200 p-2 text-slate-700 md:hidden">
+                    class="rounded-xl border border-slate-200 p-2 text-slate-700 lg:hidden">
                     <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16" />
                     </svg>
@@ -92,18 +132,36 @@
             </div>
         </div>
 
-        <div id="menu-mobile" class="hidden border-t border-slate-200 bg-white px-4 py-3 md:hidden">
+        <div id="menu-mobile" class="hidden border-t border-slate-200 bg-white px-4 py-3 lg:hidden">
             @foreach ($menuPublik as $m)
                 <a href="{{ route($m['route']) }}"
                     class="block py-2 text-sm font-semibold text-slate-700">{{ $m['label'] }}</a>
             @endforeach
-            @if ($pengguna)
-                <a href="{{ route('profile.edit') }}" class="block py-2 text-sm font-semibold text-green-800">Profil
-                    saya</a>
-            @else
-                <a href="{{ route('login') }}" class="block py-2 text-sm font-semibold text-green-800">Masuk</a>
-                <a href="{{ route('register') }}" class="block py-2 text-sm font-semibold text-green-800">Daftar</a>
+
+            @if ($menuKategori)
+                <p
+                    class="mt-2 border-t border-slate-100 pt-3 text-xs font-semibold uppercase tracking-wide text-slate-400">
+                    Kategori</p>
+                @foreach ($menuKategori as $id => $nama)
+                    <a href="{{ route('etalase', ['kategori' => $id]) }}"
+                        class="block py-1.5 pl-2 text-sm text-slate-600">{{ $nama }}</a>
+                @endforeach
             @endif
+
+            <div class="mt-2 border-t border-slate-100 pt-2">
+                @if ($pengguna)
+                    <a href="{{ route('profile.edit') }}"
+                        class="block py-2 text-sm font-semibold text-green-800">Profil
+                        saya</a>
+                @else
+                    <div class="sm:hidden">
+                        <a href="{{ route('login') }}"
+                            class="block py-2 text-sm font-semibold text-green-800">Masuk</a>
+                        <a href="{{ route('register') }}"
+                            class="block py-2 text-sm font-semibold text-green-800">Daftar</a>
+                    </div>
+                @endif
+            </div>
         </div>
     </header>
 

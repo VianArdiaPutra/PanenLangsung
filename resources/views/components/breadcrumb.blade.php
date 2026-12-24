@@ -1,4 +1,4 @@
-{{-- Pemakaian: <x-breadcrumb :items="[['label' => 'Etalase', 'url' => route('etalase')], ['label' => 'Nama Produk']]" /> --}}
+{{-- Pemakaian: <x-breadcrumb :items="[['label' => 'Pasar Tani', 'url' => route('etalase')], ['label' => 'Nama Produk']]" /> --}}
 @props(['items' => []])
 
 <nav aria-label="Breadcrumb" class="text-sm">

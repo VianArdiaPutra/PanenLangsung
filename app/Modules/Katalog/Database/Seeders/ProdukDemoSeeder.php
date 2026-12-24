@@ -115,8 +115,11 @@ class ProdukDemoSeeder extends Seeder
         imagefilledellipse($img, 110, 540, 360, 360, $lingkaran);
 
         $this->tulis($img, strtoupper(substr($nama, 0, 1)), 14, intdiv($lebar, 2), 230);
-        $skala = max(1, min(4, intdiv(700, max(1, strlen($nama) * 9))));
-        $this->tulis($img, $nama, $skala, intdiv($lebar, 2), 470);
+        $baris = $this->bagi($nama);
+        $skala = max(1, min(3, intdiv(440, max(1, max(array_map('strlen', $baris)) * 9))));
+        foreach ($baris as $i => $teks) {
+            $this->tulis($img, $teks, $skala, intdiv($lebar, 2), 430 + $i * (15 * $skala + 14));
+        }
 
         if (function_exists('imagewebp')) {
             ob_start();
@@ -134,6 +137,26 @@ class ProdukDemoSeeder extends Seeder
         Storage::disk(config('platform.gambar.disk_produk'))->put($lokasi, $isi);
 
         return $lokasi;
+    }
+
+    /** Membagi nama panjang menjadi dua baris di spasi terdekat dari tengah. */
+    private function bagi(string $nama): array
+    {
+        if (strlen($nama) <= 14 || ! str_contains($nama, ' ')) {
+            return [$nama];
+        }
+
+        $tengah = intdiv(strlen($nama), 2);
+        $kiri = strrpos(substr($nama, 0, $tengah + 1), ' ');
+        $kanan = strpos($nama, ' ', $tengah);
+
+        $pos = match (true) {
+            $kiri === false => $kanan,
+            $kanan === false => $kiri,
+            default => ($tengah - $kiri) <= ($kanan - $tengah) ? $kiri : $kanan,
+        };
+
+        return [substr($nama, 0, $pos), substr($nama, $pos + 1)];
     }
 
     /** Menulis teks putih transparan, diperbesar dari font bawaan GD (tanpa file font). */

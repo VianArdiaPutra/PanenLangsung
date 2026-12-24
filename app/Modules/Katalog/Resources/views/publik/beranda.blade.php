@@ -17,7 +17,7 @@
                 <div class="mt-8 flex flex-wrap gap-3">
                     <a href="{{ route('etalase') }}"
                         class="rounded-xl bg-green-800 px-5 py-3 text-sm font-semibold text-white transition duration-200 hover:bg-green-900">Lihat
-                        Etalase</a>
+                        Pasar Tani</a>
                     <a href="{{ route('pojok-surplus') }}"
                         class="rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition duration-200 hover:bg-slate-50">Pojok
                         Surplus</a>
@@ -42,11 +42,11 @@
         </div>
     </section>
 
-    {{-- Sorotan Pojok Surplus: geser menyamping di HP, grid di layar lebar --}}
+    {{-- Sorotan Diskon Panen: geser menyamping di HP, grid di layar lebar --}}
     <section class="mx-auto max-w-screen-2xl px-4 pt-12">
         <div class="flex items-end justify-between gap-4">
             <div>
-                <h2 class="text-2xl font-bold">Sorotan Pojok Surplus</h2>
+                <h2 class="text-2xl font-bold">Sorotan Diskon Panen</h2>
                 <p class="mt-1 text-sm text-slate-600">Segar dan hemat, diskon minimal
                     {{ config('platform.surplus.diskon_minimal_persen') }}%, dengan batas segar yang jelas.</p>
             </div>
@@ -56,7 +56,7 @@
 
         @if ($surplus->isEmpty())
             <x-kartu class="mt-6">
-                <p class="p-6 text-center text-sm text-slate-600">Belum ada produk di Pojok Surplus saat ini.</p>
+                <p class="p-6 text-center text-sm text-slate-600">Belum ada produk di Diskon Panen saat ini.</p>
             </x-kartu>
         @else
             <div
@@ -79,7 +79,7 @@
 
         @if ($terbaru->isEmpty())
             <x-kartu class="mt-6">
-                <p class="p-6 text-center text-sm text-slate-600">Belum ada produk di etalase.</p>
+                <p class="p-6 text-center text-sm text-slate-600">Belum ada produk di Pasar Tani.</p>
             </x-kartu>
         @else
             <div class="mt-6 grid grid-cols-2 gap-4 md:grid-cols-4 xl:grid-cols-5">
@@ -93,7 +93,7 @@
     <section class="mx-auto max-w-screen-2xl px-4 pt-12">
         <h2 class="text-2xl font-bold">Cara Kerja</h2>
         <div class="mt-6 grid gap-4 md:grid-cols-3">
-            @foreach ([['1', 'Pilih produk', 'Jelajahi etalase atau Pojok Surplus, lalu pilih hasil panen yang Anda butuhkan.'], ['2', 'Ajukan pesanan', 'Kirim pesanan langsung ke petani. Petani menerima atau menolak dalam batas waktu yang jelas.'], ['3', 'Serah terima langsung', 'Setelah pesanan diterima, kontak dibuka dan Anda menyepakati pembayaran dan pengiriman dengan petani.']] as [$nomor, $judul, $isi])
+            @foreach ([['1', 'Pilih produk', 'Jelajahi Pasar Tani atau Diskon Panen, lalu pilih hasil panen yang Anda butuhkan.'], ['2', 'Ajukan pesanan', 'Kirim pesanan langsung ke petani. Petani menerima atau menolak dalam batas waktu yang jelas.'], ['3', 'Serah terima langsung', 'Setelah pesanan diterima, kontak dibuka dan Anda menyepakati pembayaran dan pengiriman dengan petani.']] as [$nomor, $judul, $isi])
                 <x-kartu>
                     <div class="p-5">
                         <span

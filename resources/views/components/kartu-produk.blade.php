@@ -38,7 +38,7 @@
             @if ($denganStok)
                 <p class="text-xs text-slate-500">Stok {{ number_format($produk->stok_tersedia, 0, ',', '.') }}
                     {{ $produk->satuan }} &middot;
-                    {{ $produk->is_surplus ? 'Pojok Surplus' : $produk->kategori?->nama }}</p>
+                    {{ $produk->is_surplus ? 'Diskon Panen' : $produk->kategori?->nama }}</p>
             @elseif ($produk->is_surplus)
                 <div class="flex flex-wrap items-center gap-2">
                     <span
