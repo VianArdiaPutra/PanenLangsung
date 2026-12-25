@@ -35,8 +35,8 @@
             @endforeach
         </select>
     @elseif ($type === 'textarea')
-        <textarea id="{{ $name }}" name="{{ $name }}" rows="4"
-            {{ $attributes->merge(['class' => $kelas]) }}>{{ $nilai }}</textarea>
+        <textarea id="{{ $name }}" name="{{ $name }}" rows="3" data-autogrow
+            {{ $attributes->merge(['class' => $kelas . ' resize-none overflow-hidden']) }}>{{ $nilai }}</textarea>
     @else
         <input id="{{ $name }}" name="{{ $name }}" type="{{ $type }}"
             value="{{ $nilai }}" {{ $attributes->merge(['class' => $kelas]) }}>

@@ -7,6 +7,7 @@
 
     $menuKategori = $menuKategori ?? [];
     $pengguna = auth()->user();
+    $notifikasiPesanan = $notifikasiPesanan ?? ['jumlah' => 0, 'daftar' => []];
 
     // Kolom cari menyesuaikan halaman yang sedang dibuka.
     $cari = match (true) {
@@ -102,6 +103,8 @@
 
             <div class="flex items-center gap-2">
                 @if ($pengguna)
+                    <x-lonceng-notifikasi :notifikasi="$notifikasiPesanan" />
+
                     <a href="{{ route('profile.edit') }}" aria-label="Profil saya" title="Profil saya"
                         class="block h-10 w-10 shrink-0 overflow-hidden rounded-full ring-2 ring-transparent transition duration-200 hover:ring-green-800">
                         @if ($pengguna->fotoProfilUrl())
@@ -151,8 +154,7 @@
             <div class="mt-2 border-t border-slate-100 pt-2">
                 @if ($pengguna)
                     <a href="{{ route('profile.edit') }}"
-                        class="block py-2 text-sm font-semibold text-green-800">Profil
-                        saya</a>
+                        class="block py-2 text-sm font-semibold text-green-800">Profil saya</a>
                 @else
                     <div class="sm:hidden">
                         <a href="{{ route('login') }}"

@@ -11,7 +11,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Pesanan extends Model
 {
     protected $table = 'pesanan';
-
+    public function getRouteKeyName(): string
+    {
+        return 'kode';
+    }
     protected $fillable = [
         'kode',
         'pembeli_id',

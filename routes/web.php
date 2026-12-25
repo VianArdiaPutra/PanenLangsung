@@ -3,5 +3,5 @@
 use Illuminate\Support\Facades\Route;
 
 Route::get('/dashboard', function () {
-    return view('dashboard');
+    return redirect()->route('beranda');
 })->middleware(['auth', 'active.user'])->name('dashboard');

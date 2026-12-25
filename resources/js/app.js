@@ -8,5 +8,6 @@ import "./stok-cepat";
 import "./filter";
 import "./form-pesanan";
 import "./scroll-tak-hingga";
+import "./autogrow";
 
 document.addEventListener("DOMContentLoaded", initWilayah);
