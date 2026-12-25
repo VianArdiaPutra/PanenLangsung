@@ -29,7 +29,8 @@
         @endif
 
         <x-kartu>
-            <form method="POST" enctype="multipart/form-data" class="space-y-5 p-5" data-form-produk data-konfirmasi="Simpan data produk ini?" data-konfirmasi-judul="Simpan produk"
+            <form method="POST" enctype="multipart/form-data" class="space-y-5 p-5" data-form-produk
+                data-konfirmasi="Simpan **data produk** ini?" data-konfirmasi-judul="Simpan produk"
                 data-min-diskon="{{ config('platform.surplus.diskon_minimal_persen') }}"
                 action="{{ $edit ? route('petani.produk.update', $produk) : route('petani.produk.store') }}">
                 @csrf

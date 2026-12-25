@@ -1,10 +1,10 @@
 /**
  * Konfirmasi kedua untuk aksi penting, tampil sebagai dialog.
  * Pasang pada <form>:
- *   data-konfirmasi="Isi pesan"             (wajib)
- *   data-konfirmasi-judul="Judul"           (opsional)
- *   data-konfirmasi-tombol="Teks tombol OK" (opsional)
- *   data-konfirmasi-bahaya                  (opsional, tombol OK berwarna merah)
+ *   data-konfirmasi="Isi pesan (pakai **teks** untuk menebalkan)" (wajib)
+ *   data-konfirmasi-judul="Judul"                                 (opsional)
+ *   data-konfirmasi-tombol="Teks tombol OK"                       (opsional)
+ *   data-konfirmasi-bahaya                                        (opsional, tombol OK berwarna merah)
  * Dialog baru muncul setelah validasi form lolos.
  * Bila dibatalkan, form menerima event "konfirmasi-batal".
  */
@@ -42,6 +42,26 @@ function buatDialog() {
     return el;
 }
 
+/** Render teks dengan penanda **tebal** menggunakan DOM node (aman dari XSS). */
+function isiPesan(el, teks) {
+    el.textContent = "";
+
+    for (const potong of teks.split(/(\*\*[^*]+\*\*)/g)) {
+        if (
+            potong.startsWith("**") &&
+            potong.endsWith("**") &&
+            potong.length > 4
+        ) {
+            const tebal = document.createElement("strong");
+            tebal.className = "font-semibold text-slate-900";
+            tebal.textContent = potong.slice(2, -2);
+            el.appendChild(tebal);
+        } else if (potong) {
+            el.appendChild(document.createTextNode(potong));
+        }
+    }
+}
+
 document.addEventListener("submit", (e) => {
     const form = e.target;
 
@@ -54,7 +74,7 @@ document.addEventListener("submit", (e) => {
     dialog ??= buatDialog();
     dialog.querySelector("[data-judul]").textContent =
         form.dataset.konfirmasiJudul || "Konfirmasi";
-    dialog.querySelector("[data-pesan]").textContent = form.dataset.konfirmasi;
+    isiPesan(dialog.querySelector("[data-pesan]"), form.dataset.konfirmasi);
 
     const ok = dialog.querySelector("[data-ok]");
     ok.textContent = form.dataset.konfirmasiTombol || "OK";

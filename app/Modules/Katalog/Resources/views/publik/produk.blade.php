@@ -43,6 +43,46 @@
     @endphp
 
     <div class="mx-auto max-w-screen-2xl px-4 pb-10 pt-4">
+        @if ($berhasil = session('pesanan_berhasil'))
+            <div data-gulir role="status"
+                class="mb-5 flex scroll-mt-24 items-start gap-3.5 rounded-2xl border border-green-300 bg-green-50 p-4 shadow-sm">
+                <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-green-700 text-white">
+                    <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                        <path fill-rule="evenodd"
+                            d="M16.704 5.29a1 1 0 010 1.42l-7.25 7.25a1 1 0 01-1.414 0l-3.25-3.25a1 1 0 011.414-1.42l2.543 2.543 6.543-6.543a1 1 0 011.414 0z"
+                            clip-rule="evenodd" />
+                    </svg>
+                </div>
+                <div class="min-w-0 flex-1">
+                    <p class="text-sm font-bold text-green-950">Pesanan berhasil dibuat</p>
+                    <p class="mt-0.5 text-sm text-green-900">
+                        <strong class="font-semibold">{{ $berhasil['nama'] }}</strong>
+                        &middot;
+                        <strong class="font-semibold">{{ number_format($berhasil['jumlah'], 0, ',', '.') }}
+                            {{ $berhasil['satuan'] }}</strong>
+                        &middot;
+                        <strong class="font-semibold">Rp
+                            {{ number_format($berhasil['total_harga'], 0, ',', '.') }}</strong>
+                    </p>
+                    <p class="mt-1 text-xs text-green-800">Menunggu konfirmasi petani.</p>
+                </div>
+                <button type="button" onclick="this.closest('[role=status]').remove()" aria-label="Tutup pemberitahuan"
+                    class="rounded-lg p-1 text-green-700 transition hover:bg-green-100 hover:text-green-900">
+                    <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                        <path
+                            d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" />
+                    </svg>
+                </button>
+            </div>
+        @elseif (session('status'))
+            <div data-gulir
+                class="mb-4 scroll-mt-24 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm font-medium text-green-800">
+                {{ session('status') }}
+            </div>
+        @endif
+
+        <x-ringkasan-error />
+
         @unless ($tayang)
             <div class="mb-4 rounded-xl bg-slate-100 px-4 py-3 text-sm text-slate-700">
                 Produk ini sedang tidak tayang di Pasar Tani. Halaman ini hanya dapat dibuka oleh pemilik produk dan admin.
@@ -62,8 +102,8 @@
             <div class="min-w-0">
                 <div class="flex flex-wrap items-center gap-2">
                     @if ($produk->is_surplus)
-                        <span class="rounded-full bg-yellow-100 px-2.5 py-0.5 text-xs font-bold text-yellow-800">Pojok
-                            Surplus -{{ $produk->diskonPersen() }}%</span>
+                        <span class="rounded-full bg-yellow-100 px-2.5 py-0.5 text-xs font-bold text-yellow-800">Diskon
+                            Panen -{{ $produk->diskonPersen() }}%</span>
                         <span
                             class="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600">{{ $produk->labelAlasan() }}</span>
                     @endif
@@ -162,14 +202,24 @@
                         <p class="text-sm text-slate-600">Akun admin tidak dapat membuat pesanan.</p>
                     @else
                         <h2 class="mb-4 text-sm font-bold">Atur pesanan</h2>
-                        <form data-form-pesanan data-harga="{{ $produk->harga }}" class="space-y-4">
-                            <x-field label="Jumlah ({{ $produk->satuan }})" name="jumlah" type="number" min="1"
-                                max="{{ $produk->stok_tersedia }}" step="1" inputmode="numeric" value="1"
-                                data-jumlah required :bantuan="'Maksimal ' . $produk->stok_tersedia . ' ' . $produk->satuan . '.'" />
+                        <form method="POST" action="{{ route('pesanan.store') }}" data-form-pesanan
+                            data-harga="{{ $produk->harga }}" data-nama="{{ $produk->nama }}"
+                            data-satuan="{{ $produk->satuan }}"
+                            data-konfirmasi="Kirim pesanan **1 {{ $produk->satuan }} {{ $produk->nama }}** ke petani?"
+                            data-konfirmasi-judul="Kirim pesanan" data-konfirmasi-tombol="Kirim Pesanan" class="space-y-4">
+                            @csrf
+                            <input type="hidden" name="produk_id" value="{{ $produk->id }}">
 
-                            <div class="flex items-center justify-between rounded-xl bg-green-50 px-4 py-3">
+                            <x-field label="Jumlah ({{ $produk->satuan }})" name="jumlah" type="number"
+                                min="1" max="{{ $produk->stok_tersedia }}" step="1" inputmode="numeric"
+                                value="1" data-jumlah required :bantuan="'Maksimal ' . $produk->stok_tersedia . ' ' . $produk->satuan . '.'" />
+
+                            <x-field label="Catatan untuk petani (opsional)" name="catatan_pembeli" type="textarea"
+                                rows="2" placeholder="Contoh: minta yang masih segar / jadwal ambil" />
+
+                            <div class="flex items-center justify-between border-y border-slate-200 py-3">
                                 <span class="text-sm text-slate-600">Estimasi total</span>
-                                <span class="text-lg font-bold text-green-800" data-total>Rp
+                                <span class="text-lg font-bold text-slate-900" data-total>Rp
                                     {{ number_format($produk->harga, 0, ',', '.') }}</span>
                             </div>
 
@@ -183,10 +233,6 @@
                                 class="w-full rounded-xl bg-green-800 px-5 py-3 text-sm font-semibold text-white transition duration-200 hover:bg-green-900 disabled:bg-slate-300">
                                 Buat Pesanan
                             </button>
-
-                            <p data-pesan-info class="hidden rounded-xl bg-slate-100 px-4 py-3 text-sm text-slate-700">
-                                Fitur pemesanan akan diaktifkan pada tahap berikutnya.
-                            </p>
                         </form>
                     @endif
                 </div>

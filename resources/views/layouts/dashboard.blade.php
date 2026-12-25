@@ -90,7 +90,8 @@
             <div class="shrink-0 border-t border-slate-200 p-3">
                 <p class="truncate px-4 text-sm font-semibold">{{ $user->name }}</p>
                 <p class="px-4 pb-2 text-xs capitalize text-slate-500">{{ $user->peran }}</p>
-                <form method="POST" action="{{ route('logout') }}" data-konfirmasi="Anda akan keluar dari akun ini."
+                <form method="POST" action="{{ route('logout') }}"
+                    data-konfirmasi="Anda akan keluar dari akun **{{ auth()->user()->email }}**."
                     data-konfirmasi-judul="Yakin ingin keluar?" data-konfirmasi-tombol="Ya, keluar"
                     data-konfirmasi-bahaya>
                     @csrf

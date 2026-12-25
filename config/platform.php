@@ -92,4 +92,9 @@ return [
         'disk'    => 'public',
     ],
 
+    // Kode pesanan.
+    'pesanan' => [
+        'prefix' => 'PL-',
+    ],
+
 ];

@@ -15,7 +15,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const perbarui = () => {
             ok.disabled =
                 isian.value === "" || isian.value === isian.defaultValue;
-            form.dataset.konfirmasi = `Yakin sudah benar? Stok ${form.dataset.nama} menjadi ${isian.value || 0} ${form.dataset.satuan}.`;
+            form.dataset.konfirmasi = `Yakin sudah benar? Stok **${form.dataset.nama}** menjadi **${isian.value || 0} ${form.dataset.satuan}**.`;
         };
 
         isian.addEventListener("input", perbarui);

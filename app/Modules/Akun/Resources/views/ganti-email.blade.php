@@ -9,7 +9,8 @@
             Kembali ke Profil</a>
 
         <x-kartu>
-            <form method="POST" data-konfirmasi="Email akun akan diganti. Gunakan email baru saat masuk berikutnya." data-konfirmasi-judul="Ganti email" action="{{ route('profile.email.update') }}" class="space-y-4 p-5">
+            <form method="POST" data-konfirmasi="Email akun akan diganti. Gunakan **email baru** saat masuk berikutnya."
+                data-konfirmasi-judul="Ganti email" action="{{ route('profile.email.update') }}" class="space-y-4 p-5">
                 @csrf
                 @method('PUT')
 

@@ -52,7 +52,7 @@
                     <h2 class="font-bold">Foto Profil</h2>
 
                     <form method="POST" action="{{ route('profile.foto.update') }}" enctype="multipart/form-data"
-                        class="space-y-3" data-konfirmasi="Ganti foto profil dengan foto yang dipilih?"
+                        class="space-y-3" data-konfirmasi="Ganti **foto profil** dengan foto yang dipilih?"
                         data-konfirmasi-judul="Ganti foto profil">
                         @csrf
                         <x-field label="Pilih Foto" name="foto" type="file" accept="image/jpeg,image/png,image/webp"
@@ -67,7 +67,7 @@
 
                     @if ($user->foto_profil)
                         <form method="POST" action="{{ route('profile.foto.destroy') }}"
-                            data-konfirmasi="Foto profil akan dihapus." data-konfirmasi-judul="Hapus foto profil"
+                            data-konfirmasi="**Foto profil** akan dihapus." data-konfirmasi-judul="Hapus foto profil"
                             data-konfirmasi-tombol="Ya, hapus" data-konfirmasi-bahaya>
                             @csrf
                             @method('DELETE')

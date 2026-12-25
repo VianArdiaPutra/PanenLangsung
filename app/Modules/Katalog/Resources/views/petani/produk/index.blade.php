@@ -65,23 +65,30 @@
                     <div class="flex flex-col gap-4 px-3 py-4 lg:flex-row lg:items-center">
                         {{-- Foto dan keterangan (diredupkan bila tidak tayang) --}}
                         <div class="flex min-w-0 flex-1 items-center gap-4 {{ $tayang ? '' : 'opacity-60' }}">
-                            @if ($p->fotoUrl())
-                                <img src="{{ $p->fotoUrl() }}" alt="{{ $p->nama }}"
-                                    class="h-20 w-20 shrink-0 rounded-xl bg-slate-100 object-cover">
-                            @else
-                                <div
-                                    class="flex h-20 w-20 shrink-0 items-center justify-center rounded-xl bg-red-50 text-2xl font-bold text-red-700">
-                                    {{ \Illuminate\Support\Str::of($p->nama)->substr(0, 1)->upper() }}
-                                </div>
-                            @endif
+                            <a href="{{ route('produk.show', $p) }}" class="shrink-0">
+                                @if ($p->fotoUrl())
+                                    <img src="{{ $p->fotoUrl() }}" alt="{{ $p->nama }}"
+                                        class="h-20 w-20 rounded-xl bg-slate-100 object-cover transition duration-200 hover:opacity-90">
+                                @else
+                                    <div
+                                        class="flex h-20 w-20 items-center justify-center rounded-xl bg-red-50 text-2xl font-bold text-red-700 transition duration-200 hover:opacity-90">
+                                        {{ \Illuminate\Support\Str::of($p->nama)->substr(0, 1)->upper() }}
+                                    </div>
+                                @endif
+                            </a>
 
                             <div class="min-w-0 space-y-1">
                                 <div class="flex flex-wrap items-center gap-2">
-                                    <h2 class="font-bold">{{ $p->nama }}</h2>
+                                    <h2 class="font-bold">
+                                        <a href="{{ route('produk.show', $p) }}"
+                                            class="transition duration-200 hover:text-green-800 hover:underline">
+                                            {{ $p->nama }}
+                                        </a>
+                                    </h2>
                                     @if ($p->is_surplus)
                                         <span
-                                            class="rounded-lg bg-yellow-100 px-2 py-0.5 text-xs font-semibold text-yellow-800">Surplus
-                                            {{ $p->diskonPersen() }}%</span>
+                                            class="rounded-lg bg-yellow-100 px-2 py-0.5 text-xs font-semibold text-yellow-800">Diskon
+                                            Panen {{ $p->diskonPersen() }}%</span>
                                     @endif
                                     @if ($p->lewatBatasSegar())
                                         <span
@@ -121,7 +128,7 @@
                         <form method="POST" action="{{ route('petani.produk.stok', $p) }}"
                             class="group shrink-0 space-y-1" data-stok-form data-nama="{{ $p->nama }}"
                             data-satuan="{{ $p->satuan }}"
-                            data-konfirmasi="Yakin sudah benar? Stok {{ $p->nama }} menjadi {{ $p->stok_tersedia }} {{ $p->satuan }}."
+                            data-konfirmasi="Yakin sudah benar? Stok **{{ $p->nama }}** menjadi **{{ $p->stok_tersedia }} {{ $p->satuan }}**."
                             data-konfirmasi-judul="Simpan stok">
                             @csrf
                             @method('PATCH')
@@ -155,7 +162,7 @@
                         <div class="flex shrink-0 items-center gap-4 text-sm font-semibold">
                             @unless ($p->aktif)
                                 <form method="POST" action="{{ route('petani.produk.tayang', $p) }}"
-                                    data-konfirmasi="Tayangkan {{ $p->nama }} di Pasar Tani?"
+                                    data-konfirmasi="Tayangkan **{{ $p->nama }}** di **Pasar Tani**?"
                                     data-konfirmasi-judul="Tayangkan produk">
                                     @csrf
                                     @method('PATCH')
@@ -166,10 +173,11 @@
                                 </form>
                             @endunless
 
-                            <a href="{{ route('petani.produk.edit', $p) }}" class="text-green-800 hover:underline">Ubah</a>
+                            <a href="{{ route('petani.produk.edit', $p) }}" class="text-green-800 hover:underline">Kelola
+                                Produk</a>
 
                             <form method="POST" action="{{ route('petani.produk.destroy', $p) }}"
-                                data-konfirmasi="Hapus produk {{ $p->nama }}? Produk akan hilang dari Pasar Tani dan tidak bisa dikembalikan."
+                                data-konfirmasi="Hapus produk **{{ $p->nama }}**? Produk akan hilang dari Pasar Tani dan **tidak bisa dikembalikan**."
                                 data-konfirmasi-judul="Hapus produk" data-konfirmasi-tombol="Ya, hapus"
                                 data-konfirmasi-bahaya>
                                 @csrf
