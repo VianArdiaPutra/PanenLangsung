@@ -366,7 +366,7 @@
 
                 <div class="mt-5 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
                     @foreach ($serupa as $p)
-                        <x-kartu-produk :produk="$p" :dengan-stok="true" :rating="$ratingPetani[$p->petani_id] ?? null" />
+                        <x-kartu-produk :produk="$p" :dengan-stok="true" :rating="$ratingProduk[$p->id] ?? null" />
                     @endforeach
                 </div>
             </section>

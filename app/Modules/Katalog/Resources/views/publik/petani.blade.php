@@ -163,7 +163,7 @@
             @else
                 <div class="mt-4 grid grid-cols-2 gap-4 md:grid-cols-4">
                     @foreach ($produk as $p)
-                        <x-kartu-produk :produk="$p" />
+                        <x-kartu-produk :produk="$p" :rating="$ratingProduk[$p->id] ?? null" />
                     @endforeach
                 </div>
 

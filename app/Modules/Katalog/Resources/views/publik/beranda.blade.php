@@ -63,7 +63,7 @@
                 class="-mx-4 mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-3 md:overflow-visible xl:grid-cols-5 md:px-0">
                 @foreach ($surplus as $p)
                     <div class="w-64 shrink-0 snap-start md:w-auto">
-                        <x-kartu-produk :produk="$p" />
+                        <x-kartu-produk :produk="$p" :rating="$ratingProduk[$p->id] ?? null" />
                     </div>
                 @endforeach
             </div>
@@ -84,7 +84,7 @@
         @else
             <div class="mt-6 grid grid-cols-2 gap-4 md:grid-cols-4 xl:grid-cols-5">
                 @foreach ($terbaru as $p)
-                    <x-kartu-produk :produk="$p" />
+                    <x-kartu-produk :produk="$p" :rating="$ratingProduk[$p->id] ?? null" />
                 @endforeach
             </div>
         @endif

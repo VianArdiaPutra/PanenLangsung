@@ -55,8 +55,9 @@
 
             <nav class="hidden items-center gap-6 text-sm font-semibold lg:flex">
                 @foreach ($menuPublik as $m)
+                    @php $sedangAktif = request()->routeIs($m['aktif']); @endphp
                     <a href="{{ route($m['route']) }}"
-                        class="transition duration-200 {{ request()->routeIs($m['aktif']) ? 'text-green-800' : 'text-slate-600 hover:text-green-800' }}">
+                        class="border-b-2 py-1 transition duration-200 {{ $sedangAktif ? 'border-green-800 text-green-800' : 'border-transparent text-slate-600 hover:text-green-800' }}">
                         {{ $m['label'] }}
                     </a>
                 @endforeach
@@ -138,7 +139,7 @@
         <div id="menu-mobile" class="hidden border-t border-slate-200 bg-white px-4 py-3 lg:hidden">
             @foreach ($menuPublik as $m)
                 <a href="{{ route($m['route']) }}"
-                    class="block py-2 text-sm font-semibold text-slate-700">{{ $m['label'] }}</a>
+                    class="block border-l-2 py-2 pl-2.5 text-sm font-semibold {{ request()->routeIs($m['aktif']) ? 'border-green-800 text-green-800' : 'border-transparent text-slate-700' }}">{{ $m['label'] }}</a>
             @endforeach
 
             @if ($menuKategori)

@@ -24,11 +24,16 @@ class PetaniPublikController extends Controller
             ->latest()
             ->paginate(12);
 
+        $ratingProduk = $reputasiProvider->ringkasanBanyakProduk(
+            $produk->getCollection()->pluck('id')->all(),
+        );
+
         return view('katalog::publik.petani', [
             'petani' => $user,
             'produk' => $produk,
             'reputasi' => $reputasiProvider->ringkasanDanUlasan($user->id, 5),
             'ulasanAwal' => $reputasiProvider->ulasanPetani($user->id, null, 1, 5),
+            'ratingProduk' => $ratingProduk,
         ]);
     }
 

@@ -31,6 +31,12 @@ interface ReputasiPetaniProvider
      * @return array<int, array{rata_rating: float, jumlah_ulasan: int}>
      */
     public function ringkasanBanyakPetani(array $petaniIds): array;
+
+    /**
+     * @param  int[]  $produkIds
+     * @return array<int, array{rata_rating: float, jumlah_ulasan: int}>
+     */
+    public function ringkasanBanyakProduk(array $produkIds): array;
     /**
      * @return array{rata_rating: ?float, jumlah_ulasan: int, terjual: int, distribusi: array<int, int>}
      */

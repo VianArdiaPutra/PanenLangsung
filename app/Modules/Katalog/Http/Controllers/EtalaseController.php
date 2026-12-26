@@ -3,9 +3,9 @@
 namespace App\Modules\Katalog\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Katalog\Contracts\ReputasiPetaniProvider;
 use App\Modules\Katalog\Models\Produk;
 use App\Modules\Katalog\Services\PencarianProduk;
-use App\Modules\Katalog\Contracts\ReputasiPetaniProvider;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -36,16 +36,17 @@ class EtalaseController extends Controller
             ->paginate(self::PER_MUATAN)
             ->withQueryString();
 
-        $ratingPetani = $this->ratingPetani($produk);
+        $ratingProduk = $this->ratingProduk($produk);
 
         if ($request->ajax()) {
-            return $this->muatanKartu($produk, true, $ratingPetani);
+            return $this->muatanKartu($produk, true, $ratingProduk);
         }
 
         return view('katalog::publik.etalase', [
             'produk' => $produk,
             'f' => $f,
-            'ratingPetani' => $ratingPetani,
+            'ratingProduk' => $ratingProduk,
+            'ratingPetani' => [],
         ] + $pencarian->opsi());
     }
 
@@ -63,40 +64,41 @@ class EtalaseController extends Controller
             ->paginate(self::PER_MUATAN)
             ->withQueryString();
 
-        $ratingPetani = $this->ratingPetani($produk);
+        $ratingProduk = $this->ratingProduk($produk);
 
         if ($request->ajax()) {
-            return $this->muatanKartu($produk, false, $ratingPetani);
+            return $this->muatanKartu($produk, false, $ratingProduk);
         }
 
         return view('katalog::publik.pojok-surplus', [
             'produk' => $produk,
             'f' => $f,
-            'ratingPetani' => $ratingPetani,
+            'ratingProduk' => $ratingProduk,
+            'ratingPetani' => [],
         ] + $pencarian->opsi());
     }
 
     /** @return array<int, array{rata_rating: float, jumlah_ulasan: int}> */
-    private function ratingPetani(LengthAwarePaginator $produk): array
+    private function ratingProduk(LengthAwarePaginator $produk): array
     {
-        $petaniIds = collect($produk->items())
-            ->pluck('petani_id')
+        $produkIds = collect($produk->items())
+            ->pluck('id')
             ->filter()
             ->unique()
             ->values()
             ->all();
 
-        return $this->reputasi->ringkasanBanyakPetani($petaniIds);
+        return $this->reputasi->ringkasanBanyakProduk($produkIds);
     }
 
     /** Muatan untuk scroll tanpa batas: potongan HTML kartu + alamat muatan berikutnya. */
-    private function muatanKartu(LengthAwarePaginator $produk, bool $denganStok, array $ratingPetani = []): JsonResponse
+    private function muatanKartu(LengthAwarePaginator $produk, bool $denganStok, array $ratingProduk = []): JsonResponse
     {
         return response()->json([
             'html' => view('katalog::publik._daftar-kartu', [
                 'produk' => $produk,
                 'denganStok' => $denganStok,
-                'ratingPetani' => $ratingPetani,
+                'ratingProduk' => $ratingProduk,
             ])->render(),
             'berikutnya' => $produk->nextPageUrl(),
         ]);

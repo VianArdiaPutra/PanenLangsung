@@ -131,6 +131,27 @@ class ReputasiProviderService implements UlasanPesananProvider, ReputasiPetaniPr
             ->all();
     }
 
+    public function ringkasanBanyakProduk(array $produkIds): array
+    {
+        $ids = array_values(array_unique(array_filter($produkIds)));
+
+        if (empty($ids)) {
+            return [];
+        }
+
+        return Ulasan::whereIn('produk_id', $ids)
+            ->selectRaw('produk_id, COUNT(*) as jumlah, AVG(rating) as rata')
+            ->groupBy('produk_id')
+            ->get()
+            ->mapWithKeys(fn($row) => [
+                (int) $row->produk_id => [
+                    'rata_rating' => round((float) $row->rata, 1),
+                    'jumlah_ulasan' => (int) $row->jumlah,
+                ],
+            ])
+            ->all();
+    }
+
     public function ringkasanProduk(int $produkId): array
     {
         $perBintang = Ulasan::where('produk_id', $produkId)

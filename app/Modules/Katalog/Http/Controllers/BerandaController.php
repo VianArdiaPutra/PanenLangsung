@@ -3,12 +3,13 @@
 namespace App\Modules\Katalog\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Katalog\Contracts\ReputasiPetaniProvider;
 use App\Modules\Katalog\Models\Produk;
 use Illuminate\View\View;
 
 class BerandaController extends Controller
 {
-    public function index(): View
+    public function index(ReputasiPetaniProvider $reputasiProvider): View
     {
         $surplus = Produk::diEtalase()->surplus()
             ->with('petani.kabupatenKota')
@@ -22,6 +23,14 @@ class BerandaController extends Controller
             ->limit(10)
             ->get();
 
-        return view('katalog::publik.beranda', compact('surplus', 'terbaru'));
+        $produkIds = $surplus->pluck('id')
+            ->merge($terbaru->pluck('id'))
+            ->unique()
+            ->values()
+            ->all();
+
+        $ratingProduk = $reputasiProvider->ringkasanBanyakProduk($produkIds);
+
+        return view('katalog::publik.beranda', compact('surplus', 'terbaru', 'ratingProduk'));
     }
 }

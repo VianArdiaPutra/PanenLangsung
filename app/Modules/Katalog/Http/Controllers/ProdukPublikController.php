@@ -39,14 +39,8 @@ class ProdukPublikController extends Controller
             ->limit(10)
             ->get();
 
-        $petaniIds = $serupa->pluck('petani_id')
-            ->push($produk->petani_id)
-            ->filter()
-            ->unique()
-            ->values()
-            ->all();
-
-        $ratingPetani = $reputasi->ringkasanBanyakPetani($petaniIds);
+        $ratingPetani = $reputasi->ringkasanBanyakPetani([$produk->petani_id]);
+        $ratingProduk = $reputasi->ringkasanBanyakProduk($serupa->pluck('id')->all());
 
         return view('katalog::publik.produk', [
             'produk' => $produk,
@@ -55,6 +49,7 @@ class ProdukPublikController extends Controller
             'serupa' => $serupa,
             'wilayah' => $produk->petani->kabupatenKota?->wilayahLengkap(),
             'ratingPetani' => $ratingPetani,
+            'ratingProduk' => $ratingProduk,
             'reputasiProduk' => $reputasi->ringkasanProduk($produk->id),
             'ulasanAwal' => $reputasi->ulasanProduk($produk->id, null, 1, 3),
         ]);
