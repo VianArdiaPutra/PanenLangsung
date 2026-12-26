@@ -36,6 +36,28 @@
             ?->copy()
             ->addHours((int) config('platform.perpanjangan.maks_jam'))
             ->format('Y-m-d H:i');
+
+        $namaLawanWa = $lawan?->namaPublik() ?? ($adalahPetani ? 'Pembeli' : 'Petani');
+        $pesanWa = rawurlencode(
+            "Halo {$namaLawanWa}, saya ingin berkoordinasi terkait pesanan {$pesanan->kode} ({$pesanan->snap_nama}, {$pesanan->jumlah} {$pesanan->snap_satuan}).",
+        );
+
+        $tahapan = [
+            ['kunci' => 'diajukan', 'label' => 'Diajukan'],
+            ['kunci' => 'diterima', 'label' => 'Diterima'],
+            [
+                'kunci' => 'dikirim_atau_siap',
+                'label' => $pesanan->snap_metode === 'ambil_sendiri' ? 'Siap Diambil' : 'Dikirim',
+            ],
+            ['kunci' => 'selesai', 'label' => 'Selesai'],
+        ];
+        $indeksAktif = match ($pesanan->status) {
+            'diajukan' => 0,
+            'diterima' => 1,
+            'dikirim_atau_siap' => 2,
+            'selesai' => 3,
+            default => -1,
+        };
     @endphp
 
     <div class="mb-4">
@@ -77,7 +99,42 @@
         </div>
     @endif
 
-    <x-ringkasan-error />
+    @if ($indeksAktif >= 0)
+        <div class="mb-6 rounded-2xl border border-slate-200 bg-white px-5 py-4">
+            <ol class="grid grid-cols-4 gap-2">
+                @foreach ($tahapan as $i => $tahap)
+                    @php
+                        $selesai = $i < $indeksAktif || $pesanan->status === 'selesai';
+                        $aktif = $i === $indeksAktif && $pesanan->status !== 'selesai';
+                    @endphp
+                    <li class="flex flex-col items-center text-center">
+                        <div class="flex w-full items-center">
+                            <span
+                                class="h-0.5 flex-1 {{ $i === 0 ? 'bg-transparent' : ($i <= $indeksAktif ? 'bg-green-700' : 'bg-slate-200') }}"></span>
+                            <span
+                                class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold {{ $selesai ? 'bg-green-800 text-white' : ($aktif ? 'border-2 border-green-800 bg-green-50 text-green-800' : 'bg-slate-100 text-slate-400') }}">
+                                @if ($selesai)
+                                    <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                        <path fill-rule="evenodd"
+                                            d="M16.704 5.29a1 1 0 010 1.42l-7.25 7.25a1 1 0 01-1.414 0l-3.25-3.25a1 1 0 011.414-1.42l2.543 2.543 6.543-6.543a1 1 0 011.414 0z"
+                                            clip-rule="evenodd" />
+                                    </svg>
+                                @else
+                                    {{ $i + 1 }}
+                                @endif
+                            </span>
+                            <span
+                                class="h-0.5 flex-1 {{ $i === count($tahapan) - 1 ? 'bg-transparent' : ($i < $indeksAktif ? 'bg-green-700' : 'bg-slate-200') }}"></span>
+                        </div>
+                        <span
+                            class="mt-1.5 text-xs {{ $i <= $indeksAktif ? 'font-semibold text-slate-900' : 'text-slate-400' }}">
+                            {{ $tahap['label'] }}
+                        </span>
+                    </li>
+                @endforeach
+            </ol>
+        </div>
+    @endif
 
     <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         {{-- Kolom utama --}}
@@ -251,8 +308,8 @@
                                 @if ($lawan?->telepon)
                                     <div class="flex flex-wrap items-center justify-between gap-2">
                                         <span class="font-semibold text-slate-900">+{{ $lawan->telepon }}</span>
-                                        <a href="https://wa.me/{{ $lawan->telepon }}" target="_blank"
-                                            rel="noopener noreferrer"
+                                        <a href="https://wa.me/{{ $lawan->telepon }}?text={{ $pesanWa }}"
+                                            target="_blank" rel="noopener noreferrer"
                                             class="rounded-xl bg-green-800 px-4 py-2 text-xs font-semibold text-white transition hover:bg-green-900">
                                             Hubungi via WhatsApp
                                         </a>

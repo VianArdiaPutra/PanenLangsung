@@ -25,13 +25,18 @@ class PesananPembeliController extends Controller
 
         $dasar = Pesanan::where('pembeli_id', $user->id);
 
+        $perStatus = (clone $dasar)
+            ->selectRaw('status, COUNT(*) as jumlah')
+            ->groupBy('status')
+            ->pluck('jumlah', 'status');
+
         $hitung = [
-            'semua' => (clone $dasar)->count(),
-            'diajukan' => (clone $dasar)->where('status', 'diajukan')->count(),
-            'diterima' => (clone $dasar)->where('status', 'diterima')->count(),
-            'dikirim_atau_siap' => (clone $dasar)->where('status', 'dikirim_atau_siap')->count(),
-            'selesai' => (clone $dasar)->where('status', 'selesai')->count(),
-            'batal' => (clone $dasar)->whereIn('status', ['ditolak', 'dibatalkan'])->count(),
+            'semua' => (int) $perStatus->sum(),
+            'diajukan' => (int) ($perStatus['diajukan'] ?? 0),
+            'diterima' => (int) ($perStatus['diterima'] ?? 0),
+            'dikirim_atau_siap' => (int) ($perStatus['dikirim_atau_siap'] ?? 0),
+            'selesai' => (int) ($perStatus['selesai'] ?? 0),
+            'batal' => (int) (($perStatus['ditolak'] ?? 0) + ($perStatus['dibatalkan'] ?? 0)),
         ];
 
         $pesanan = (clone $dasar)
