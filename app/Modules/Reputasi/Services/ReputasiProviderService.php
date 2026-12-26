@@ -28,6 +28,20 @@ class ReputasiProviderService implements UlasanPesananProvider, ReputasiPetaniPr
         ];
     }
 
+    public function pesananSudahDiulas(array $pesananIds): array
+    {
+        $ids = array_values(array_unique(array_filter($pesananIds)));
+
+        if (empty($ids)) {
+            return [];
+        }
+
+        return Ulasan::whereIn('pesanan_id', $ids)
+            ->pluck('pesanan_id')
+            ->map(fn($id) => (int) $id)
+            ->all();
+    }
+
     public function ringkasanDanUlasan(int $petaniId, int $batasUlasan = 6): array
     {
         $perBintang = Ulasan::where('petani_id', $petaniId)

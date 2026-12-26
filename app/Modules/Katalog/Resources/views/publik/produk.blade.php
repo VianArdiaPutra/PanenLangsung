@@ -37,9 +37,11 @@
     @php
         $petani = $produk->petani;
         $labelMetode =
-            ['diantar_penjual' => 'Diantar penjual', 'ambil_sendiri' => 'Ambil sendiri (dijemput pembeli)'][
-                $produk->metode
-            ] ?? $produk->metode;
+            [
+                'diantar_penjual' => 'Diantar penjual',
+                'ambil_sendiri' => 'Ambil sendiri (dijemput pembeli)',
+                'keduanya' => 'Ambil sendiri atau diantar penjual',
+            ][$produk->metode] ?? $produk->metode;
 
         $terjual = (int) ($reputasiProduk['terjual'] ?? 0);
         $labelTerjual = $terjual >= 1000 ? floor($terjual / 1000) . ' rb+' : number_format($terjual, 0, ',', '.');
@@ -253,6 +255,35 @@
                                     </p>
                                 </div>
                                 @error('jumlah')
+                                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                                @enderror
+                            </div>
+
+                            <div>
+                                <label for="metode-pesanan" class="block text-sm font-semibold text-slate-700">
+                                    Metode serah terima
+                                </label>
+                                @if ($produk->metode === 'keduanya')
+                                    <select id="metode-pesanan" name="metode" required
+                                        class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-green-800 focus:outline-none focus:ring-1 focus:ring-green-800">
+                                        <option value="" disabled @selected(!old('metode'))>Pilih metode serah
+                                            terima
+                                        </option>
+                                        <option value="ambil_sendiri" @selected(old('metode') === 'ambil_sendiri')>
+                                            Ambil sendiri (dijemput pembeli)
+                                        </option>
+                                        <option value="diantar_penjual" @selected(old('metode') === 'diantar_penjual')>
+                                            Diantar penjual
+                                        </option>
+                                    </select>
+                                @else
+                                    <input type="hidden" name="metode" value="{{ $produk->metode }}">
+                                    <p
+                                        class="mt-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-medium text-slate-700">
+                                        {{ $labelMetode }}
+                                    </p>
+                                @endif
+                                @error('metode')
                                     <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
                                 @enderror
                             </div>

@@ -348,7 +348,7 @@
             </section>
             {{-- Ulasan pesanan (muncul ketika status sudah selesai) --}}
             @if ($pesanan->status === 'selesai')
-                <section id="ulasan" class="rounded-2xl border border-slate-200 bg-white p-5">
+                <section id="ulasan" class="scroll-mt-6 rounded-2xl border border-slate-200 bg-white p-5">
                     <h3 class="text-sm font-bold text-slate-900">Ulasan Pembeli</h3>
 
                     @if ($ulasan)

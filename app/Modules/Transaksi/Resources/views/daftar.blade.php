@@ -39,9 +39,13 @@
     <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white">
         <div class="divide-y divide-slate-100">
             @forelse ($pesanan as $p)
-                @php($lawan = $mode === 'petani' ? $p->pembeli : $p->petani)
+                @php
+                    $lawan = $mode === 'petani' ? $p->pembeli : $p->petani;
+                    $belumDiulas =
+                        $mode === 'pembeli' && $p->status === 'selesai' && !in_array($p->id, $sudahDiulas ?? [], true);
+                @endphp
 
-                <a href="{{ route('pesanan.show', $p) }}"
+                <a href="{{ route('pesanan.show', $p) . ($belumDiulas ? '#ulasan' : '') }}"
                     class="flex flex-col gap-4 p-4 transition duration-150 hover:bg-slate-50 sm:flex-row sm:items-center sm:justify-between">
                     <div class="flex min-w-0 items-center gap-4">
                         @if ($p->snapFotoUrl())
@@ -60,6 +64,12 @@
                                     class="rounded-full px-2.5 py-0.5 text-xs font-semibold {{ $badgeStatus($p->status) }}">
                                     {{ $p->labelStatus() }}
                                 </span>
+                                @if ($belumDiulas)
+                                    <span
+                                        class="rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-700 ring-1 ring-amber-200">
+                                        Belum diulas
+                                    </span>
+                                @endif
                                 <span class="text-xs text-slate-400">{{ $p->kode }}</span>
                                 <span class="text-xs text-slate-400">&middot;
                                     {{ $p->created_at->translatedFormat('j M Y, H.i') }}</span>
@@ -81,7 +91,9 @@
                         <p class="text-base font-bold text-slate-900">
                             Rp {{ number_format($p->total_harga, 0, ',', '.') }}
                         </p>
-                        <span class="text-xs font-semibold text-green-800">Lihat detail &rarr;</span>
+                        <span class="text-xs font-semibold text-green-800">
+                            {{ $belumDiulas ? 'Beri ulasan' : 'Lihat detail' }} &rarr;
+                        </span>
                     </div>
                 </a>
             @empty

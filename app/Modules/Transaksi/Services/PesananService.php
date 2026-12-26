@@ -21,7 +21,7 @@ class PesananService
         private PembersihPesananKedaluwarsa $pembersih,
     ) {}
 
-    public function buat(User $pembeli, int $produkId, int $jumlah, ?string $catatan = null): Pesanan
+    public function buat(User $pembeli, int $produkId, int $jumlah, ?string $catatan = null, ?string $metodePilihan = null): Pesanan
     {
         if (! $pembeli->bisaMemesan()) {
             throw ValidationException::withMessages([
@@ -52,11 +52,22 @@ class PesananService
             ]);
         }
 
+        if ($data['metode'] === 'keduanya') {
+            if (! in_array($metodePilihan, ['diantar_penjual', 'ambil_sendiri'], true)) {
+                throw ValidationException::withMessages([
+                    'metode' => 'Pilih metode serah terima terlebih dahulu.',
+                ]);
+            }
+            $metodeFinal = $metodePilihan;
+        } else {
+            $metodeFinal = $data['metode'];
+        }
+
         // Harga dan total selalu dihitung di server.
         $totalHarga = (int) $data['harga'] * $jumlah;
         $kuota = $pembeli->kuotaPesananAktif();
 
-        return DB::transaction(function () use ($pembeli, $data, $jumlah, $totalHarga, $kuota, $catatan) {
+        return DB::transaction(function () use ($pembeli, $data, $jumlah, $totalHarga, $kuota, $catatan, $metodeFinal) {
             // Kunci baris pembeli agar dua klik bersamaan tidak melewati batas kuota.
             User::whereKey($pembeli->id)->lockForUpdate()->firstOrFail();
 
@@ -85,7 +96,7 @@ class PesananService
                         'snap_harga' => $data['harga'],
                         'snap_satuan' => $data['satuan'],
                         'snap_foto' => $data['foto'],
-                        'snap_metode' => $data['metode'],
+                        'snap_metode' => $metodeFinal,
                         'snap_batas_segar' => $data['batas_segar'],
                     ]);
                 } catch (QueryException $e) {

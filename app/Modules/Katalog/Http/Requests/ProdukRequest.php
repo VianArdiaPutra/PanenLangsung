@@ -59,7 +59,7 @@ class ProdukRequest extends FormRequest
             'harga_normal' => [Rule::requiredIf($surplus), 'nullable', 'integer', 'min:100', 'max:100000000'],
             'stok_tersedia' => ['required', 'integer', 'min:0', 'max:1000000'],
             'tanggal_panen' => ['required', 'date', 'before_or_equal:today'],
-            'metode' => ['required', Rule::in(['diantar_penjual', 'ambil_sendiri'])],
+            'metode' => ['required', Rule::in(['diantar_penjual', 'ambil_sendiri', 'keduanya'])],
             'foto' => [
                 $this->produk() ? 'nullable' : 'required',
                 'image',

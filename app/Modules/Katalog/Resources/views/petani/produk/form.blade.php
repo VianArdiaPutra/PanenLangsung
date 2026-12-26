@@ -14,7 +14,11 @@
         $daftarAlasan = collect(config('platform.surplus.alasan'))
             ->mapWithKeys(fn($k) => [$k => ucfirst(str_replace('_', ' ', $k))])
             ->all();
-        $daftarMetode = ['diantar_penjual' => 'Diantar penjual', 'ambil_sendiri' => 'Ambil sendiri (dijemput pembeli)'];
+        $daftarMetode = [
+            'diantar_penjual' => 'Diantar penjual',
+            'ambil_sendiri' => 'Ambil sendiri (dijemput pembeli)',
+            'keduanya' => 'Ambil sendiri atau diantar penjual',
+        ];
     @endphp
 
     <div class="max-w-3xl space-y-3">

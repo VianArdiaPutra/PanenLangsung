@@ -3,6 +3,7 @@
 namespace App\Modules\Transaksi\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Transaksi\Contracts\UlasanPesananProvider;
 use App\Modules\Transaksi\Models\Pesanan;
 use App\Modules\Transaksi\Services\PembersihPesananKedaluwarsa;
 use Illuminate\Http\Request;
@@ -10,8 +11,11 @@ use Illuminate\View\View;
 
 class PesananPembeliController extends Controller
 {
-    public function index(Request $request, PembersihPesananKedaluwarsa $pembersih): View
-    {
+    public function index(
+        Request $request,
+        PembersihPesananKedaluwarsa $pembersih,
+        UlasanPesananProvider $ulasanProvider,
+    ): View {
         $user = $request->user();
         abort_unless($user->bisaMemesan(), 403);
 
@@ -47,6 +51,13 @@ class PesananPembeliController extends Controller
             ->paginate(12)
             ->withQueryString();
 
+        $pesananSelesaiIds = $pesanan->getCollection()
+            ->where('status', 'selesai')
+            ->pluck('id')
+            ->all();
+
+        $sudahDiulas = $ulasanProvider->pesananSudahDiulas($pesananSelesaiIds);
+
         $aktif = Pesanan::where('pembeli_id', $user->id)->aktif()->count();
         $judul = $user->adalah('petani') ? 'Belanjaan Saya' : 'Pesanan Saya';
 
@@ -58,6 +69,7 @@ class PesananPembeliController extends Controller
             'tabAktif' => $tab,
             'hitung' => $hitung,
             'pesanan' => $pesanan,
+            'sudahDiulas' => $sudahDiulas,
         ]);
     }
 }

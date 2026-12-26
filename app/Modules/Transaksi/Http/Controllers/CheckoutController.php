@@ -17,6 +17,7 @@ class CheckoutController extends Controller
             $request->integer('produk_id'),
             $request->integer('jumlah'),
             $request->validated('catatan_pembeli'),
+            $request->validated('metode'),
         );
 
         $tujuan = Route::has('pesanan.show')

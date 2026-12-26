@@ -41,6 +41,9 @@
     $menu = collect($semuaMenu)
         ->filter(fn($m) => empty($m['peran']) || in_array($user->peran, $m['peran'], true))
         ->map(fn($m) => $m + ['ada' => \Illuminate\Support\Facades\Route::has($m['route'])]);
+
+    $isiPenuh = \Illuminate\Support\Facades\View::hasSection('isi_penuh');
+    $adaAksiBawah = \Illuminate\Support\Facades\View::hasSection('aksi_bawah');
 @endphp
 <!DOCTYPE html>
 <html lang="id">
@@ -60,12 +63,12 @@
     @stack('head')
 </head>
 
-<body class="h-dvh overflow-hidden bg-slate-50 text-slate-900 antialiased">
-    <div class="flex h-dvh">
+<body class="{{ $isiPenuh ? 'h-dvh overflow-hidden' : 'min-h-dvh' }} bg-slate-50 text-slate-900 antialiased">
+    <div class="flex {{ $isiPenuh ? 'h-dvh' : 'min-h-dvh' }}">
 
         {{-- Sidebar tetap: hanya daftar menu yang bisa digulir, akun dan tombol Keluar selalu terlihat --}}
         <aside id="sidebar"
-            class="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-slate-200 bg-white md:static md:flex">
+            class="fixed inset-y-0 left-0 z-40 hidden w-64 shrink-0 flex-col border-r border-slate-200 bg-white {{ $isiPenuh ? 'md:static md:flex' : 'md:sticky md:top-0 md:flex md:h-dvh' }}">
             <div class="flex h-16 shrink-0 items-center border-b border-slate-200 px-5">
                 <a href="{{ url('/') }}" class="text-lg font-bold text-green-800">{{ config('app.name') }}</a>
             </div>
@@ -120,11 +123,7 @@
             </header>
 
             <main
-                class="flex min-h-0 flex-1 flex-col overflow-y-auto p-4 md:px-10 md:py-8 @hasSection('isi_penuh')
-pb-24 md:pb-24
-@endif @hasSection('aksi_bawah')
-pb-24 md:pb-8
-@endif">
+                class="flex min-h-0 flex-1 flex-col p-4 md:px-10 md:py-8 {{ $isiPenuh ? 'overflow-y-auto pb-24 md:pb-24' : '' }} {{ $adaAksiBawah ? 'pb-24 md:pb-8' : '' }}">
                 <div class="mb-5 flex shrink-0 items-start justify-between gap-4">
                     <div>
                         <h1 class="text-2xl font-bold">@yield('judul', 'Akun')</h1>
