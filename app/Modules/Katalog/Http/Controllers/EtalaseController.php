@@ -5,6 +5,7 @@ namespace App\Modules\Katalog\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Modules\Katalog\Models\Produk;
 use App\Modules\Katalog\Services\PencarianProduk;
+use App\Modules\Katalog\Contracts\ReputasiPetaniProvider;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -14,6 +15,10 @@ class EtalaseController extends Controller
 {
     /** Jumlah produk per muatan (satu halaman paginasi = satu muatan scroll). */
     private const PER_MUATAN = 15;
+
+    public function __construct(
+        private readonly ReputasiPetaniProvider $reputasi,
+    ) {}
 
     /** Pasar Tani memuat semua produk (reguler dan diskon); filter Tipe Produk bisa mempersempit. */
     public function index(Request $request, PencarianProduk $pencarian): View|JsonResponse
@@ -31,11 +36,17 @@ class EtalaseController extends Controller
             ->paginate(self::PER_MUATAN)
             ->withQueryString();
 
+        $ratingPetani = $this->ratingPetani($produk);
+
         if ($request->ajax()) {
-            return $this->muatanKartu($produk, true);
+            return $this->muatanKartu($produk, true, $ratingPetani);
         }
 
-        return view('katalog::publik.etalase', ['produk' => $produk, 'f' => $f] + $pencarian->opsi());
+        return view('katalog::publik.etalase', [
+            'produk' => $produk,
+            'f' => $f,
+            'ratingPetani' => $ratingPetani,
+        ] + $pencarian->opsi());
     }
 
     public function surplus(Request $request, PencarianProduk $pencarian): View|JsonResponse
@@ -52,18 +63,41 @@ class EtalaseController extends Controller
             ->paginate(self::PER_MUATAN)
             ->withQueryString();
 
+        $ratingPetani = $this->ratingPetani($produk);
+
         if ($request->ajax()) {
-            return $this->muatanKartu($produk, false);
+            return $this->muatanKartu($produk, false, $ratingPetani);
         }
 
-        return view('katalog::publik.pojok-surplus', ['produk' => $produk, 'f' => $f] + $pencarian->opsi());
+        return view('katalog::publik.pojok-surplus', [
+            'produk' => $produk,
+            'f' => $f,
+            'ratingPetani' => $ratingPetani,
+        ] + $pencarian->opsi());
+    }
+
+    /** @return array<int, array{rata_rating: float, jumlah_ulasan: int}> */
+    private function ratingPetani(LengthAwarePaginator $produk): array
+    {
+        $petaniIds = collect($produk->items())
+            ->pluck('petani_id')
+            ->filter()
+            ->unique()
+            ->values()
+            ->all();
+
+        return $this->reputasi->ringkasanBanyakPetani($petaniIds);
     }
 
     /** Muatan untuk scroll tanpa batas: potongan HTML kartu + alamat muatan berikutnya. */
-    private function muatanKartu(LengthAwarePaginator $produk, bool $denganStok): JsonResponse
+    private function muatanKartu(LengthAwarePaginator $produk, bool $denganStok, array $ratingPetani = []): JsonResponse
     {
         return response()->json([
-            'html' => view('katalog::publik._daftar-kartu', ['produk' => $produk, 'denganStok' => $denganStok])->render(),
+            'html' => view('katalog::publik._daftar-kartu', [
+                'produk' => $produk,
+                'denganStok' => $denganStok,
+                'ratingPetani' => $ratingPetani,
+            ])->render(),
             'berikutnya' => $produk->nextPageUrl(),
         ]);
     }

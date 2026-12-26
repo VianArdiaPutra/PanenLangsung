@@ -81,6 +81,7 @@
                         @include('katalog::publik._daftar-kartu', [
                             'produk' => $produk,
                             'denganStok' => false,
+                            'ratingPetani' => $ratingPetani ?? [],
                         ])
                     </div>
 

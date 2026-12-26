@@ -194,7 +194,6 @@
                 @endif
             </section>
 
-            {{-- Informasi pihak lawan: alamat tampil sejak awal, kontak dibuka saat diterima / dikirim_atau_siap --}}
             {{-- Informasi pihak lawan: foto profil, nama, alamat sejak awal, kontak saat diterima/dikirim --}}
             <section class="rounded-2xl border border-slate-200 bg-white p-5">
                 <h3 class="text-sm font-bold text-slate-900">
@@ -290,6 +289,85 @@
                     </div>
                 </dl>
             </section>
+            {{-- Ulasan pesanan (muncul ketika status sudah selesai) --}}
+            @if ($pesanan->status === 'selesai')
+                <section id="ulasan" class="rounded-2xl border border-slate-200 bg-white p-5">
+                    <h3 class="text-sm font-bold text-slate-900">Ulasan Pembeli</h3>
+
+                    @if ($ulasan)
+                        <div class="mt-3 space-y-2">
+                            <div class="flex items-center gap-1" aria-label="Rating {{ $ulasan['rating'] }} dari 5">
+                                @for ($i = 1; $i <= 5; $i++)
+                                    <svg class="h-5 w-5 {{ $i <= $ulasan['rating'] ? 'text-amber-400' : 'text-slate-200' }}"
+                                        viewBox="0 0 20 20" fill="currentColor">
+                                        <path
+                                            d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 0 0 .95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 0 0-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 0 0-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 0 0-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 0 0 .951-.69l1.07-3.292Z" />
+                                    </svg>
+                                @endfor
+                                <span class="ml-1.5 text-sm font-semibold text-slate-900">{{ $ulasan['rating'] }}/5</span>
+                            </div>
+
+                            @if ($ulasan['komentar'])
+                                <p class="whitespace-pre-line text-sm text-slate-700">{{ $ulasan['komentar'] }}</p>
+                            @else
+                                <p class="text-sm italic text-slate-500">Tanpa komentar tertulis.</p>
+                            @endif
+
+                            <p class="text-xs text-slate-400">Dikirim pada {{ $ulasan['dibuat_pada'] }}</p>
+                        </div>
+                    @elseif (!$adalahPetani)
+                        <p class="mt-1 text-xs text-slate-500">
+                            Bagikan pengalaman belanja Anda untuk membantu petani dan pembeli lain.
+                        </p>
+
+                        <form method="POST" action="{{ route('pesanan.ulasan.store', $pesanan->kode) }}"
+                            class="mt-4 space-y-4">
+                            @csrf
+
+                            <div>
+                                <span class="block text-xs font-semibold text-slate-700">Rating</span>
+                                @php($nilaiRating = (int) old('rating', 5))
+                                <div class="mt-1.5 flex items-center gap-1" data-rating-grup>
+                                    @for ($i = 1; $i <= 5; $i++)
+                                        <label class="cursor-pointer p-0.5">
+                                            <input type="radio" name="rating" value="{{ $i }}"
+                                                class="sr-only" @checked($nilaiRating === $i)>
+                                            <svg data-bintang="{{ $i }}"
+                                                class="h-7 w-7 transition {{ $i <= $nilaiRating ? 'text-amber-400' : 'text-slate-200 hover:text-amber-300' }}"
+                                                viewBox="0 0 20 20" fill="currentColor">
+                                                <path
+                                                    d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 0 0 .95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 0 0-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 0 0-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 0 0-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 0 0 .951-.69l1.07-3.292Z" />
+                                            </svg>
+                                        </label>
+                                    @endfor
+                                </div>
+                                @error('rating')
+                                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                                @enderror
+                            </div>
+
+                            <div>
+                                <label for="komentar-ulasan" class="block text-xs font-semibold text-slate-700">
+                                    Komentar <span class="font-normal text-slate-400">(opsional)</span>
+                                </label>
+                                <textarea id="komentar-ulasan" name="komentar" rows="2" maxlength="500" data-autogrow
+                                    placeholder="Bagaimana kesegaran produk, ketepatan jumlah, atau pelayanan penjual?"
+                                    class="mt-1.5 w-full resize-none overflow-hidden rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-green-800 focus:outline-none focus:ring-1 focus:ring-green-800">{{ old('komentar') }}</textarea>
+                                @error('komentar')
+                                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                                @enderror
+                            </div>
+
+                            <button type="submit"
+                                class="rounded-xl bg-green-800 px-4 py-2 text-sm font-semibold text-white transition hover:bg-green-900">
+                                Kirim Ulasan
+                            </button>
+                        </form>
+                    @else
+                        <p class="mt-2 text-sm text-slate-500">Pembeli belum memberikan ulasan untuk pesanan ini.</p>
+                    @endif
+                </section>
+            @endif
         </div>
 
         {{-- Kolom aksi --}}
@@ -461,9 +539,17 @@
                             </button>
                         </form>
                     @elseif ($pesanan->status === 'selesai')
-                        <p class="mt-2 text-xs text-slate-600">
-                            Pesanan telah selesai. Fitur ulasan untuk petani akan aktif di tahap berikutnya.
-                        </p>
+                        @if ($ulasan)
+                            <p class="mt-2 text-xs text-slate-600">
+                                Pesanan telah selesai dan ulasan Anda sudah dikirim. Terima kasih!
+                            </p>
+                        @else
+                            <p class="mt-2 text-xs text-slate-600">
+                                Pesanan telah selesai. Bagikan pengalaman Anda dengan mengisi
+                                <a href="#ulasan" class="font-semibold text-green-800 hover:underline">ulasan untuk
+                                    petani</a>.
+                            </p>
+                        @endif
                     @else
                         <p class="mt-2 text-xs text-slate-500">
                             Pesanan telah ditutup. Tidak ada tindakan lanjutan.
@@ -474,3 +560,20 @@
         </div>
     </div>
 @endsection
+@push('scripts')
+    <script>
+        document.querySelectorAll('[data-rating-grup]').forEach((grup) => {
+            const perbarui = (nilai) => {
+                grup.querySelectorAll('[data-bintang]').forEach((svg) => {
+                    const aktif = Number(svg.dataset.bintang) <= nilai;
+                    svg.classList.toggle('text-amber-400', aktif);
+                    svg.classList.toggle('text-slate-200', !aktif);
+                });
+            };
+
+            grup.addEventListener('change', (e) => {
+                if (e.target.name === 'rating') perbarui(Number(e.target.value));
+            });
+        });
+    </script>
+@endpush

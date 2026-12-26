@@ -12,10 +12,12 @@ Route::get('/', [BerandaController::class, 'index'])->name('beranda');
 Route::get('/pasar-tani', [EtalaseController::class, 'index'])->name('etalase');
 Route::get('/diskon-panen', [EtalaseController::class, 'surplus'])->name('pojok-surplus');
 Route::get('/produk/{produk}', [ProdukPublikController::class, 'show'])->whereNumber('produk')->name('produk.show');
+Route::get('/produk/{produk}/ulasan', [ProdukPublikController::class, 'ulasan'])->whereNumber('produk')->name('produk.ulasan');
 
 
 // Dibatasi angka agar tidak bentrok dengan /petani/produk (area kelola petani).
 Route::get('/petani/{user}', [PetaniPublikController::class, 'show'])->whereNumber('user')->name('petani.publik');
+Route::get('/petani/{user}/ulasan', [PetaniPublikController::class, 'ulasan'])->name('petani.ulasan');
 
 // Area petani
 Route::middleware(['auth', 'active.user', 'role:petani'])

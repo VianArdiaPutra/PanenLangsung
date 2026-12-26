@@ -10,11 +10,16 @@ use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use App\Modules\Transaksi\Contracts\UlasanPesananProvider;
 
 class PesananDetailController extends Controller
 {
-    public function show(Request $request, Pesanan $pesanan, PembersihPesananKedaluwarsa $pembersih): View
-    {
+    public function show(
+        Request $request,
+        Pesanan $pesanan,
+        PembersihPesananKedaluwarsa $pembersih,
+        UlasanPesananProvider $ulasanProvider,
+    ): View {
         $user = $request->user();
         $adalahPembeli = $pesanan->pembeli_id === $user->id;
         $adalahPetani = $pesanan->petani_id === $user->id;
@@ -41,6 +46,7 @@ class PesananDetailController extends Controller
             'pesanan' => $pesanan,
             'peranDiPesanan' => $adalahPetani ? 'petani' : 'pembeli',
             'riwayatPembeli' => $riwayatPembeli,
+            'ulasan' => $ulasanProvider->untukPesanan($pesanan->id),
         ]);
     }
 

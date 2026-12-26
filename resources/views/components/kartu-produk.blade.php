@@ -1,5 +1,5 @@
 {{-- Pemakaian: <x-kartu-produk :produk="$p" /> atau dengan baris stok: <x-kartu-produk :produk="$p" :dengan-stok="true" /> --}}
-@props(['produk', 'denganStok' => false])
+@props(['produk', 'denganStok' => false, 'rating' => null])
 
 @php
     $petani = $produk->petani;
@@ -36,8 +36,7 @@
 
         <div class="mt-3 space-y-1.5 border-t border-slate-100 pt-3">
             @if ($denganStok)
-                <p class="text-xs text-slate-500">Stok {{ number_format($produk->stok_tersedia, 0, ',', '.') }}
-                    {{ $produk->satuan }} &middot;
+                <p class="text-xs text-slate-500">
                     {{ $produk->is_surplus ? 'Diskon Panen' : $produk->kategori?->nama }}</p>
             @elseif ($produk->is_surplus)
                 <div class="flex flex-wrap items-center gap-2">
@@ -49,11 +48,26 @@
                 </div>
             @endif
 
-            <p class="truncate text-xs text-slate-500">
-                {{ $petani->namaPublik() }}@if ($wilayah)
-                    &middot; {{ $wilayah }}
+            <div class="flex items-center justify-between gap-2 text-xs text-slate-500">
+                <p class="truncate">
+                    {{ $petani->namaPublik() }}@if ($wilayah)
+                        &middot; {{ $wilayah }}
+                    @endif
+                </p>
+
+                @if ($rating)
+                    <span class="inline-flex shrink-0 items-center gap-0.5 font-semibold text-slate-700"
+                        title="Rating {{ number_format($rating['rata_rating'], 1, ',', '.') }} dari {{ $rating['jumlah_ulasan'] }} ulasan">
+                        <svg class="h-3.5 w-3.5 text-amber-400" viewBox="0 0 20 20" fill="currentColor"
+                            aria-hidden="true">
+                            <path
+                                d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 0 0 .95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 0 0-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 0 0-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 0 0-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 0 0 .951-.69l1.07-3.292Z" />
+                        </svg>
+                        {{ number_format($rating['rata_rating'], 1, ',', '.') }}
+                        <span class="font-normal text-slate-400">({{ $rating['jumlah_ulasan'] }})</span>
+                    </span>
                 @endif
-            </p>
+            </div>
         </div>
     </div>
 </a>
