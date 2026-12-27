@@ -30,7 +30,7 @@
                             <p><strong>Individu:</strong> belanja hasil panen segar dan Diskon Panen, atau buka lapak
                                 petani kapan saja setelah masuk.</p>
                             <p><strong>Distributor (B2B):</strong> belanja pasokan volume besar (kuota 20 pesanan aktif) dan
-                                tampil di Direktori Distributor.</p>
+                                tampil di halaman Mitra Grosir.</p>
                         </div>
                     </div>
 

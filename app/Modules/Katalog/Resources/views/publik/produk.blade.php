@@ -266,9 +266,8 @@
                                 @if ($produk->metode === 'keduanya')
                                     <select id="metode-pesanan" name="metode" required
                                         class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-green-800 focus:outline-none focus:ring-1 focus:ring-green-800">
-                                        <option value="" disabled @selected(!old('metode'))>Pilih metode serah
-                                            terima
-                                        </option>
+                                        <option value="" disabled @selected(!old('metode'))>Pilih metode
+                                            pengiriman</option>
                                         <option value="ambil_sendiri" @selected(old('metode') === 'ambil_sendiri')>
                                             Ambil sendiri (dijemput pembeli)
                                         </option>
@@ -298,7 +297,8 @@
                             </div>
 
                             <p class="text-xs text-slate-500">
-                                Metode pengiriman: {{ $labelMetode }}. Pembayaran dan pengiriman disepakati langsung dengan
+                                Metode pengiriman: {{ $labelMetode }}. Pembayaran dan pengiriman disepakati langsung
+                                dengan
                                 petani.
                                 Kuota pesanan aktif Anda maksimal {{ auth()->user()->kuotaPesananAktif() }}.
                             </p>

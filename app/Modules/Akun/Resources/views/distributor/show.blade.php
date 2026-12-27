@@ -55,7 +55,7 @@
 
                 <div class="rounded-xl bg-slate-50 px-4 py-3">
                     <p class="text-xs text-slate-500">Kapasitas minimal</p>
-                    <p class="text-xl font-bold">
+                    <p class="text-xl font-bold tabular-nums">
                         @if ($distributor->kapasitas_min_kg)
                             {{ number_format($distributor->kapasitas_min_kg, 0, ',', '.') }} kg
                         @else

@@ -35,7 +35,8 @@
 
         @if ($d->kapasitas_min_kg)
             <p class="text-sm text-slate-700">Kapasitas minimal
-                <span class="font-semibold">{{ number_format($d->kapasitas_min_kg, 0, ',', '.') }} kg</span>
+                <span class="font-semibold tabular-nums">{{ number_format($d->kapasitas_min_kg, 0, ',', '.') }}
+                    kg</span>
             </p>
         @endif
 
