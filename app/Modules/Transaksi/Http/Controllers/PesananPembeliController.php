@@ -22,7 +22,7 @@ class PesananPembeliController extends Controller
         $pembersih->bersihkan(pembeliId: $user->id);
 
         $tab = $request->string('status', 'semua')->toString();
-        $tabValid = ['semua', 'diajukan', 'diterima', 'dikirim_atau_siap', 'selesai', 'batal'];
+        $tabValid = ['semua', 'diajukan', 'diterima', 'dikirim_atau_siap', 'menunggu_konfirmasi', 'selesai', 'batal'];
         if (! in_array($tab, $tabValid, true)) {
             $tab = 'semua';
         }
@@ -39,6 +39,7 @@ class PesananPembeliController extends Controller
             'diajukan' => (int) ($perStatus['diajukan'] ?? 0),
             'diterima' => (int) ($perStatus['diterima'] ?? 0),
             'dikirim_atau_siap' => (int) ($perStatus['dikirim_atau_siap'] ?? 0),
+            'menunggu_konfirmasi' => (int) ($perStatus['menunggu_konfirmasi'] ?? 0),
             'selesai' => (int) ($perStatus['selesai'] ?? 0),
             'batal' => (int) (($perStatus['ditolak'] ?? 0) + ($perStatus['dibatalkan'] ?? 0)),
         ];

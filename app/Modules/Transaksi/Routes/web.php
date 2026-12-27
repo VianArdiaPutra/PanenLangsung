@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Transaksi\Http\Controllers\CheckoutController;
+use App\Modules\Transaksi\Http\Controllers\NotifikasiController;
 use App\Modules\Transaksi\Http\Controllers\PesananDetailController;
 use App\Modules\Transaksi\Http\Controllers\PesananPembeliController;
 use App\Modules\Transaksi\Http\Controllers\PesananPetaniController;
@@ -37,4 +38,11 @@ Route::middleware(['auth', 'active.user'])->group(function () {
 
     Route::post('/pesanan/{pesanan}/batalkan', [PesananDetailController::class, 'batalkan'])
         ->name('pesanan.batalkan');
+
+    Route::get('/notifikasi/{notifikasi}', [NotifikasiController::class, 'buka'])
+        ->whereNumber('notifikasi')
+        ->name('notifikasi.buka');
+
+    Route::post('/notifikasi/baca-semua', [NotifikasiController::class, 'bacaSemua'])
+        ->name('notifikasi.baca-semua');
 });

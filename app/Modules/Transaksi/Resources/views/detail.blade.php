@@ -3,6 +3,8 @@
 @section('title', 'Detail Pesanan ' . $pesanan->kode)
 @section('judul', 'Detail Pesanan')
 @section('subjudul', $pesanan->kode . ' · Dibuat ' . $pesanan->created_at->translatedFormat('j F Y, H.i'))
+@section('menu_aktif', $peranDiPesanan === 'petani' ? 'petani.pesanan.index' : 'pembeli.pesanan.index')
+@section('submenu_aktif', 'Detail Pesanan')
 
 @section('content')
     @php
@@ -19,6 +21,7 @@
             'diajukan' => 'bg-amber-100 text-amber-800',
             'diterima' => 'bg-blue-100 text-blue-800',
             'dikirim_atau_siap' => 'bg-indigo-100 text-indigo-800',
+            'menunggu_konfirmasi' => 'bg-purple-100 text-purple-800',
             'selesai' => 'bg-green-100 text-green-800',
             default => 'bg-slate-100 text-slate-600',
         };
@@ -49,13 +52,15 @@
                 'kunci' => 'dikirim_atau_siap',
                 'label' => $pesanan->snap_metode === 'ambil_sendiri' ? 'Siap Diambil' : 'Dikirim',
             ],
+            ['kunci' => 'menunggu_konfirmasi', 'label' => 'Konfirmasi'],
             ['kunci' => 'selesai', 'label' => 'Selesai'],
         ];
         $indeksAktif = match ($pesanan->status) {
             'diajukan' => 0,
             'diterima' => 1,
             'dikirim_atau_siap' => 2,
-            'selesai' => 3,
+            'menunggu_konfirmasi' => 3,
+            'selesai' => 4,
             default => -1,
         };
     @endphp
@@ -101,7 +106,7 @@
 
     @if ($indeksAktif >= 0)
         <div class="mb-6 rounded-2xl border border-slate-200 bg-white px-5 py-4">
-            <ol class="grid grid-cols-4 gap-2">
+            <ol class="grid grid-cols-5 gap-1 sm:gap-2">
                 @foreach ($tahapan as $i => $tahap)
                     @php
                         $selesai = $i < $indeksAktif || $pesanan->status === 'selesai';
@@ -224,6 +229,22 @@
                             </dd>
                         </div>
                     @endif
+                    @if ($pesanan->petani_selesai_at)
+                        <div>
+                            <dt class="text-xs text-slate-500">Ditandai selesai petani</dt>
+                            <dd class="font-semibold text-slate-900">
+                                {{ $pesanan->petani_selesai_at->translatedFormat('j M Y, H.i') }}
+                            </dd>
+                        </div>
+                    @endif
+                    @if ($pesanan->status === 'menunggu_konfirmasi' && $pesanan->batasKonfirmasiSelesai())
+                        <div>
+                            <dt class="text-xs text-slate-500">Otomatis selesai pada (3&times;24 jam)</dt>
+                            <dd class="font-semibold text-purple-800">
+                                {{ $pesanan->batasKonfirmasiSelesai()->translatedFormat('j M Y, H.i') }}
+                            </dd>
+                        </div>
+                    @endif
                     @if ($pesanan->selesai_at)
                         <div>
                             <dt class="text-xs text-slate-500">Selesai pada</dt>
@@ -294,7 +315,8 @@
                         <div class="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600">
                             <span><strong class="font-semibold text-slate-900">{{ $riwayatPembeli['selesai'] }}</strong>
                                 transaksi selesai</span>
-                            <span><strong class="font-semibold text-slate-900">{{ $riwayatPembeli['batal'] }}</strong> kali
+                            <span><strong class="font-semibold text-slate-900">{{ $riwayatPembeli['batal'] }}</strong>
+                                kali
                                 membatalkan</span>
                         </div>
                     </div>
@@ -495,8 +517,8 @@
                         </form>
                     @elseif ($pesanan->status === 'dikirim_atau_siap')
                         <form method="POST" action="{{ route('pesanan.selesai', $pesanan) }}" class="mt-4"
-                            data-konfirmasi="Tandai pesanan **{{ $pesanan->snap_nama }}** sudah **selesai**? Stok akan dipotong permanen."
-                            data-konfirmasi-judul="Selesaikan pesanan" data-konfirmasi-tombol="Ya, selesai">
+                            data-konfirmasi="Tandai pesanan **{{ $pesanan->snap_nama }}** sudah diserahkan? Pembeli akan diminta mengonfirmasi, atau pesanan otomatis selesai dalam **3x24 jam**."
+                            data-konfirmasi-judul="Tandai pesanan selesai" data-konfirmasi-tombol="Ya, tandai selesai">
                             @csrf
                             <button type="submit"
                                 class="w-full rounded-xl bg-green-800 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-green-900">
@@ -536,6 +558,15 @@
                                 </button>
                             </form>
                         @endif
+                    @elseif ($pesanan->status === 'menunggu_konfirmasi')
+                        <div class="mt-3 rounded-xl bg-purple-50 p-3.5 text-xs text-purple-900">
+                            <p class="font-semibold">Menunggu konfirmasi pembeli</p>
+                            <p class="mt-1">
+                                Anda sudah menandai pesanan ini selesai. Jika pembeli tidak mengonfirmasi, sistem akan
+                                menyelesaikan pesanan secara otomatis pada
+                                <strong>{{ $pesanan->batasKonfirmasiSelesai()?->translatedFormat('j M Y, H.i') }}</strong>.
+                            </p>
+                        </div>
                     @else
                         <p class="mt-2 text-xs text-slate-500">
                             Pesanan sudah selesai atau ditutup. Tidak ada tindakan lanjutan.
@@ -581,13 +612,24 @@
                                 Batalkan Pesanan
                             </button>
                         </form>
-                    @elseif ($pesanan->status === 'dikirim_atau_siap')
-                        <p class="mt-2 text-xs text-slate-600">
-                            Konfirmasi selesai jika barang sudah Anda terima dengan baik.
-                        </p>
+                    @elseif (in_array($pesanan->status, ['dikirim_atau_siap', 'menunggu_konfirmasi'], true))
+                        @if ($pesanan->status === 'menunggu_konfirmasi')
+                            <div class="mt-3 rounded-xl bg-purple-50 p-3.5 text-xs text-purple-900">
+                                <p class="font-semibold">Petani telah menandai pesanan selesai</p>
+                                <p class="mt-1">
+                                    Segera konfirmasi jika barang sudah diterima. Tanpa konfirmasi, pesanan akan otomatis
+                                    selesai pada
+                                    <strong>{{ $pesanan->batasKonfirmasiSelesai()?->translatedFormat('j M Y, H.i') }}</strong>.
+                                </p>
+                            </div>
+                        @else
+                            <p class="mt-2 text-xs text-slate-600">
+                                Konfirmasi selesai jika barang sudah Anda terima dengan baik.
+                            </p>
+                        @endif
 
                         <form method="POST" action="{{ route('pesanan.selesai', $pesanan) }}" class="mt-4"
-                            data-konfirmasi="Konfirmasi pesanan **{{ $pesanan->snap_nama }}** sudah diterima dan **selesai**?"
+                            data-konfirmasi="Konfirmasi pesanan **{{ $pesanan->snap_nama }}** sudah diterima dan **selesai**? Stok akan dipotong permanen."
                             data-konfirmasi-judul="Konfirmasi selesai" data-konfirmasi-tombol="Ya, selesai">
                             @csrf
                             <button type="submit"

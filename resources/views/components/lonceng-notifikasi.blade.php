@@ -1,6 +1,26 @@
 @props(['notifikasi' => ['jumlah' => 0, 'daftar' => []]])
 
-@php($pengguna = auth()->user())
+@php
+    $pengguna = auth()->user();
+
+    $gayaJenis = fn(string $jenis) => match ($jenis) {
+        'pesanan_masuk' => ['bg' => 'bg-amber-100 text-amber-700', 'ikon' => 'masuk'],
+        'pesanan_diterima' => ['bg' => 'bg-blue-100 text-blue-700', 'ikon' => 'diterima'],
+        'pesanan_dikirim', 'pesanan_siap_diambil', 'perkiraan_diperpanjang' => [
+            'bg' => 'bg-indigo-100 text-indigo-700',
+            'ikon' => 'kirim',
+        ],
+        'menunggu_konfirmasi' => ['bg' => 'bg-purple-100 text-purple-700', 'ikon' => 'konfirmasi'],
+        'pesanan_selesai' => ['bg' => 'bg-green-100 text-green-700', 'ikon' => 'selesai'],
+        default => ['bg' => 'bg-red-100 text-red-700', 'ikon' => 'batal'],
+    };
+
+    $formatTebal = fn(string $teks) => preg_replace(
+        '/\*\*(.+?)\*\*/',
+        '<strong class="font-semibold text-slate-800">$1</strong>',
+        e($teks),
+    );
+@endphp
 
 @if ($pengguna && $pengguna->bisaMemesan())
     <div class="relative" data-notif-wrap>
@@ -20,30 +40,89 @@
 
         <div data-notif-panel
             class="absolute right-0 top-full z-50 mt-2 hidden w-80 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-lg sm:w-96">
-            <div class="flex items-center justify-between border-b border-slate-100 px-4 py-3">
-                <p class="text-sm font-bold text-slate-900">Notifikasi</p>
-                @if ($notifikasi['jumlah'] > 0)
-                    <span class="rounded-full bg-red-50 px-2 py-0.5 text-xs font-semibold text-red-700">
-                        {{ $notifikasi['jumlah'] }} perlu perhatian
-                    </span>
+            <div class="flex items-center justify-between gap-2 border-b border-slate-100 px-4 py-3">
+                <div class="flex items-center gap-2">
+                    <p class="text-sm font-bold text-slate-900">Notifikasi</p>
+                    @if ($notifikasi['jumlah'] > 0)
+                        <span class="rounded-full bg-red-50 px-2 py-0.5 text-[11px] font-semibold text-red-700">
+                            {{ $notifikasi['jumlah'] }} baru
+                        </span>
+                    @endif
+                </div>
+
+                @if ($notifikasi['jumlah'] > 0 && \Illuminate\Support\Facades\Route::has('notifikasi.baca-semua'))
+                    <form method="POST" action="{{ route('notifikasi.baca-semua') }}">
+                        @csrf
+                        <button type="submit"
+                            class="text-xs font-semibold text-green-800 transition hover:text-green-900 hover:underline">
+                            Tandai semua dibaca
+                        </button>
+                    </form>
                 @endif
             </div>
 
-            <div class="max-h-80 divide-y divide-slate-100 overflow-y-auto">
+            <div class="max-h-96 divide-y divide-slate-100 overflow-y-auto">
                 @forelse ($notifikasi['daftar'] as $n)
-                    <a href="{{ $n['url'] }}" class="flex items-start gap-3 px-4 py-3 transition hover:bg-slate-50">
+                    @php($gaya = $gayaJenis($n['jenis']))
+                    <a href="{{ $n['url'] }}"
+                        class="flex items-start gap-3 px-4 py-3 transition hover:bg-slate-50 {{ $n['dibaca'] ? 'bg-white' : 'bg-green-50/60' }}">
                         <span
-                            class="mt-1.5 h-2 w-2 shrink-0 rounded-full {{ $n['penting'] ? 'bg-red-600' : 'bg-slate-300' }}"></span>
+                            class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full {{ $gaya['bg'] }}">
+                            @if ($gaya['ikon'] === 'masuk')
+                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                                    stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M15.75 10.5V6a3.75 3.75 0 1 0-7.5 0v4.5m11.356-1.993 1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 0 1-1.12-1.243l1.264-12A1.125 1.125 0 0 1 5.513 7.5h12.974c.576 0 1.059.435 1.119 1.007Z" />
+                                </svg>
+                            @elseif ($gaya['ikon'] === 'diterima')
+                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                                    stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                                </svg>
+                            @elseif ($gaya['ikon'] === 'kirim')
+                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                                    stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M8.25 18.75a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 0 1-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 0 0-3.213-9.193 2.056 2.056 0 0 0-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 0 0-10.026 0 1.106 1.106 0 0 0-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12" />
+                                </svg>
+                            @elseif ($gaya['ikon'] === 'konfirmasi')
+                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                                    stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                                </svg>
+                            @elseif ($gaya['ikon'] === 'selesai')
+                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                                    stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                                </svg>
+                            @else
+                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                                    stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                                </svg>
+                            @endif
+                        </span>
+
                         <div class="min-w-0 flex-1">
-                            <p class="text-sm font-semibold text-slate-900">{{ $n['judul'] }}</p>
-                            <p class="mt-0.5 text-xs text-slate-600">{{ $n['keterangan'] }}</p>
+                            <div class="flex items-start justify-between gap-2">
+                                <p
+                                    class="text-sm {{ $n['dibaca'] ? 'font-medium text-slate-700' : 'font-bold text-slate-900' }}">
+                                    {{ $n['judul'] }}
+                                </p>
+                                @if (!$n['dibaca'])
+                                    <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-green-700"></span>
+                                @endif
+                            </div>
+                            <p class="mt-0.5 text-xs text-slate-600">{!! $formatTebal($n['keterangan']) !!}</p>
                             <p class="mt-1 text-[11px] text-slate-400">{{ $n['waktu'] }}</p>
                         </div>
                     </a>
                 @empty
                     <div class="px-4 py-8 text-center">
                         <p class="text-sm font-medium text-slate-700">Belum ada notifikasi</p>
-                        <p class="mt-1 text-xs text-slate-500">Pembaruan status pesanan akan muncul di sini.</p>
+                        <p class="mt-1 text-xs text-slate-500">Riwayat pembaruan pesanan akan tersimpan di sini.</p>
                     </div>
                 @endforelse
             </div>

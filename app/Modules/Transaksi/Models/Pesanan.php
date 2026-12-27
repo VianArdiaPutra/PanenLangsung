@@ -36,6 +36,7 @@ class Pesanan extends Model
         'jumlah_perpanjangan',
         'diterima_at',
         'dikirim_at',
+        'petani_selesai_at',
         'selesai_at',
     ];
 
@@ -46,6 +47,7 @@ class Pesanan extends Model
             'perkiraan_tiba' => 'datetime',
             'diterima_at' => 'datetime',
             'dikirim_at' => 'datetime',
+            'petani_selesai_at' => 'datetime',
             'selesai_at' => 'datetime',
         ];
     }
@@ -108,6 +110,16 @@ class Pesanan extends Model
             && $this->batasAmbilSendiri()?->isPast() === true;
     }
 
+    /** Batas waktu konfirmasi pembeli (3×24 jam setelah petani menandai selesai). */
+    public function batasKonfirmasiSelesai(): ?Carbon
+    {
+        if (! $this->petani_selesai_at) {
+            return null;
+        }
+
+        return $this->petani_selesai_at->copy()->addHours((int) config('platform.tenggat.konfirmasi_selesai_jam'));
+    }
+
     public function snapFotoUrl(): ?string
     {
         return $this->snap_foto ? asset('storage/' . $this->snap_foto) : null;
@@ -120,6 +132,7 @@ class Pesanan extends Model
             'diterima' => 'Diterima petani',
             'ditolak' => 'Ditolak',
             'dikirim_atau_siap' => $this->snap_metode === 'ambil_sendiri' ? 'Siap diambil' : 'Sedang dikirim',
+            'menunggu_konfirmasi' => 'Menunggu konfirmasi pembeli',
             'selesai' => 'Selesai',
             'dibatalkan' => 'Dibatalkan',
             default => $this->status,

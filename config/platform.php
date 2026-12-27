@@ -17,27 +17,30 @@ return [
         'distributor' => 20,
     ],
 
-    // 6 status pesanan.
+    // 7 status pesanan.
     'status_pesanan' => [
         'diajukan',
         'diterima',
         'ditolak',
         'dikirim_atau_siap',
+        'menunggu_konfirmasi',
         'selesai',
         'dibatalkan',
     ],
 
-    // Status yang dihitung sebagai "pesanan aktif" untuk kuota (ASUMSI, lihat catatan).
+    // Status yang dihitung sebagai "pesanan aktif" untuk kuota.
     'status_aktif' => [
         'diajukan',
         'diterima',
         'dikirim_atau_siap',
+        'menunggu_konfirmasi',
     ],
 
     // Data kontak pembeli (HP, alamat, Google Maps) hanya terbuka pada status ini.
     'status_kontak_terbuka' => [
         'diterima',
         'dikirim_atau_siap',
+        'menunggu_konfirmasi',
     ],
 
     // Petani memperpanjang perkiraan_tiba: maksimal 1 kali, paling lama +24 jam.
@@ -75,6 +78,7 @@ return [
         'respons_petani_jam'      => 24,
         'ambil_sendiri_jam'       => 24,
         'perkiraan_tiba_maks_jam' => 72,
+        'konfirmasi_selesai_jam'  => 72,
     ],
 
     // Pilihan satuan produk.
@@ -95,6 +99,11 @@ return [
     // Kode pesanan.
     'pesanan' => [
         'prefix' => 'PL-',
+    ],
+
+    // Riwayat notifikasi pesanan yang disimpan per pengguna.
+    'notifikasi' => [
+        'maks_simpan' => 30,
     ],
 
 ];

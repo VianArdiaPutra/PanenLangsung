@@ -66,12 +66,13 @@
                 @if ($menuKategori)
                     <div class="group relative">
                         <button type="button"
-                            class="inline-flex items-center gap-1 transition duration-200 group-hover:text-green-800 group-focus-within:text-green-800 {{ request()->routeIs('etalase') && request('kategori') ? 'text-green-800' : 'text-slate-600' }}">
+                            class="inline-flex items-center gap-1.5 transition duration-200 group-hover:text-green-800 group-focus-within:text-green-800 {{ request()->routeIs('etalase') && request('kategori') ? 'text-green-800' : 'text-slate-600' }}">
                             Kategori
-                            <svg class="h-3.5 w-3.5 transition duration-200 group-hover:rotate-180 group-focus-within:rotate-180"
-                                fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6" />
-                            </svg>
+                            <span class="relative flex h-3.5 w-3.5 shrink-0 items-center justify-center">
+                                <span class="block h-px w-2.5 bg-current"></span>
+                                <span
+                                    class="absolute block h-2.5 w-px bg-current transition-all duration-200 ease-out group-hover:scale-y-0 group-hover:opacity-0 group-focus-within:scale-y-0 group-focus-within:opacity-0"></span>
+                            </span>
                         </button>
                         <div
                             class="invisible absolute left-0 top-full z-40 pt-2 opacity-0 transition duration-200 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">

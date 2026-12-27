@@ -11,7 +11,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Mesin utama transaksi pesanan: pembuatan atomik, kuota, snapshot, perpindahan status, dan stok via kontrak.
+ * Mesin utama transaksi pesanan: pembuatan atomik, kuota, snapshot, perpindahan status,
+ * stok via kontrak, dan pencatatan riwayat notifikasi.
  */
 class PesananService
 {
@@ -19,6 +20,7 @@ class PesananService
         private BatasProdukProvider $produk,
         private KodePesananGenerator $kodeGenerator,
         private PembersihPesananKedaluwarsa $pembersih,
+        private PencatatNotifikasiPesanan $notifikasi,
     ) {}
 
     public function buat(User $pembeli, int $produkId, int $jumlah, ?string $catatan = null, ?string $metodePilihan = null): Pesanan
@@ -82,7 +84,7 @@ class PesananService
             // Ulangi jika terjadi tabrakan kode unik secara bersamaan.
             for ($percobaan = 0; $percobaan < 3; $percobaan++) {
                 try {
-                    return Pesanan::create([
+                    $pesanan = Pesanan::create([
                         'kode' => $this->kodeGenerator->buat(),
                         'pembeli_id' => $pembeli->id,
                         'petani_id' => $data['petani_id'],
@@ -99,6 +101,16 @@ class PesananService
                         'snap_metode' => $metodeFinal,
                         'snap_batas_segar' => $data['batas_segar'],
                     ]);
+
+                    $this->notifikasi->catat(
+                        $pesanan->petani_id,
+                        $pesanan->id,
+                        'pesanan_masuk',
+                        'Pesanan masuk baru',
+                        "**{$pesanan->snap_nama}** ({$pesanan->jumlah} {$pesanan->snap_satuan}) dari **{$pembeli->namaPublik()}**",
+                    );
+
+                    return $pesanan;
                 } catch (QueryException $e) {
                     if ($percobaan === 2 || ! $this->adalahTabrakanUnik($e)) {
                         throw $e;
@@ -138,6 +150,14 @@ class PesananService
             $p->diterima_at = now();
             $p->save();
 
+            $this->notifikasi->catat(
+                $p->pembeli_id,
+                $p->id,
+                'pesanan_diterima',
+                'Pesanan diterima petani',
+                "**{$p->snap_nama}** dari **{$petani->namaPublik()}** · kontak kini terbuka",
+            );
+
             return $p;
         });
     }
@@ -159,6 +179,14 @@ class PesananService
             $p->alasan = trim($alasan);
             $p->dampak_batal_ke = 'netral';
             $p->save();
+
+            $this->notifikasi->catat(
+                $p->pembeli_id,
+                $p->id,
+                'pesanan_ditolak',
+                'Pesanan ditolak petani',
+                "**{$p->snap_nama}** dari **{$petani->namaPublik()}**",
+            );
 
             return $p;
         });
@@ -204,6 +232,16 @@ class PesananService
             $p->dikirim_at = $sekarang;
             $p->save();
 
+            $ambilSendiri = $p->snap_metode === 'ambil_sendiri';
+
+            $this->notifikasi->catat(
+                $p->pembeli_id,
+                $p->id,
+                $ambilSendiri ? 'pesanan_siap_diambil' : 'pesanan_dikirim',
+                $ambilSendiri ? 'Pesanan siap diambil' : 'Pesanan sedang dikirim',
+                "**{$p->snap_nama}** dari **{$petani->namaPublik()}**",
+            );
+
             return $p;
         });
     }
@@ -240,21 +278,58 @@ class PesananService
             $p->jumlah_perpanjangan += 1;
             $p->save();
 
+            $this->notifikasi->catat(
+                $p->pembeli_id,
+                $p->id,
+                'perkiraan_diperpanjang',
+                'Perkiraan tiba diperbarui',
+                "**{$p->snap_nama}** dari **{$petani->namaPublik()}** · estimasi baru **{$p->perkiraan_tiba->translatedFormat('j M, H.i')}**",
+            );
+
             return $p;
         });
     }
 
-    /** Baik pembeli maupun petani dapat menandai pesanan selesai dari status dikirim_atau_siap. */
+    /**
+     * Petani menandai selesai -> masuk tahap 'menunggu_konfirmasi' (auto-selesai 3x24 jam).
+     * Pembeli mengonfirmasi selesai -> langsung 'selesai' dan stok dipotong permanen.
+     */
     public function selesaikan(Pesanan $pesanan, User $pelaku): Pesanan
     {
         return DB::transaction(function () use ($pesanan, $pelaku) {
             $p = Pesanan::whereKey($pesanan->id)->lockForUpdate()->firstOrFail();
 
-            abort_unless($p->pembeli_id === $pelaku->id || $p->petani_id === $pelaku->id, 404);
+            $adalahPembeli = $p->pembeli_id === $pelaku->id;
+            $adalahPetani = $p->petani_id === $pelaku->id;
+            abort_unless($adalahPembeli || $adalahPetani, 404);
 
-            if ($p->status !== 'dikirim_atau_siap') {
+            if ($adalahPetani) {
+                if ($p->status !== 'dikirim_atau_siap') {
+                    throw ValidationException::withMessages([
+                        'aksi' => 'Pesanan hanya bisa ditandai selesai saat berstatus dikirim atau siap diambil.',
+                    ]);
+                }
+
+                $p->status = 'menunggu_konfirmasi';
+                $p->petani_selesai_at = now();
+                $p->save();
+
+                $jam = (int) config('platform.tenggat.konfirmasi_selesai_jam');
+
+                $this->notifikasi->catat(
+                    $p->pembeli_id,
+                    $p->id,
+                    'menunggu_konfirmasi',
+                    'Konfirmasi pesanan selesai',
+                    "**{$p->snap_nama}** dari **{$pelaku->namaPublik()}** · otomatis selesai dalam {$jam} jam",
+                );
+
+                return $p;
+            }
+
+            if (! in_array($p->status, ['dikirim_atau_siap', 'menunggu_konfirmasi'], true)) {
                 throw ValidationException::withMessages([
-                    'aksi' => 'Pesanan hanya bisa diselesaikan saat berstatus dikirim atau siap diambil.',
+                    'aksi' => 'Pesanan hanya bisa dikonfirmasi selesai saat berstatus dikirim, siap diambil, atau menunggu konfirmasi pembeli.',
                 ]);
             }
 
@@ -263,6 +338,14 @@ class PesananService
             $p->status = 'selesai';
             $p->selesai_at = now();
             $p->save();
+
+            $this->notifikasi->catat(
+                $p->petani_id,
+                $p->id,
+                'pesanan_selesai',
+                'Penjualan selesai',
+                "**{$p->snap_nama}** ({$p->jumlah} {$p->snap_satuan}) telah selesai dikonfirmasi oleh **{$pelaku->namaPublik()}**",
+            );
 
             return $p;
         });
@@ -304,6 +387,17 @@ class PesananService
             $p->alasan = trim($alasan);
             $p->dampak_batal_ke = $dampak;
             $p->save();
+
+            $penerimaId = $adalahPembeli ? $p->petani_id : $p->pembeli_id;
+            $peranPelaku = $adalahPembeli ? 'pembeli' : 'petani';
+
+            $this->notifikasi->catat(
+                $penerimaId,
+                $p->id,
+                'pesanan_dibatalkan',
+                "Pesanan dibatalkan {$peranPelaku}",
+                "**{$p->snap_nama}** oleh **{$pelaku->namaPublik()}**",
+            );
 
             return $p;
         });

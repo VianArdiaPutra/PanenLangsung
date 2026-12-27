@@ -11,6 +11,7 @@
             'diajukan' => ['Menunggu', $hitung['diajukan']],
             'diterima' => ['Diterima', $hitung['diterima']],
             'dikirim_atau_siap' => ['Dikirim / Siap', $hitung['dikirim_atau_siap']],
+            'menunggu_konfirmasi' => ['Konfirmasi Selesai', $hitung['menunggu_konfirmasi']],
             'selesai' => ['Selesai', $hitung['selesai']],
             'batal' => ['Ditolak / Batal', $hitung['batal']],
         ];
@@ -19,6 +20,7 @@
             'diajukan' => 'bg-amber-100 text-amber-800',
             'diterima' => 'bg-blue-100 text-blue-800',
             'dikirim_atau_siap' => 'bg-indigo-100 text-indigo-800',
+            'menunggu_konfirmasi' => 'bg-purple-100 text-purple-800',
             'selesai' => 'bg-green-100 text-green-800',
             default => 'bg-slate-100 text-slate-600',
         };

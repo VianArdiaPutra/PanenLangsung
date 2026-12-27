@@ -114,10 +114,13 @@ class PesananDetailController extends Controller
 
     public function selesai(Request $request, Pesanan $pesanan, PesananService $service): RedirectResponse
     {
-        $service->selesaikan($pesanan, $request->user());
+        $hasil = $service->selesaikan($pesanan, $request->user());
 
-        return redirect()->route('pesanan.show', $pesanan)
-            ->with('status', 'Pesanan ditandai selesai. Terima kasih telah bertransaksi.');
+        $pesan = $hasil->status === 'menunggu_konfirmasi'
+            ? 'Pesanan ditandai selesai dari sisi petani. Menunggu konfirmasi pembeli (otomatis selesai dalam ' . config('platform.tenggat.konfirmasi_selesai_jam') . ' jam).'
+            : 'Pesanan telah selesai. Terima kasih telah bertransaksi.';
+
+        return redirect()->route('pesanan.show', $pesanan)->with('status', $pesan);
     }
 
     public function batalkan(Request $request, Pesanan $pesanan, PesananService $service): RedirectResponse

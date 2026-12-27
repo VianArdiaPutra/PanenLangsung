@@ -2,6 +2,7 @@
 
 @section('title', $produk->exists ? 'Ubah Produk' : 'Tambah Produk')
 @section('judul', $produk->exists ? 'Ubah Produk' : 'Tambah Produk')
+@section('submenu_aktif', $produk->exists ? 'Ubah Produk' : 'Tambah Produk')
 
 @section('content')
     @php
