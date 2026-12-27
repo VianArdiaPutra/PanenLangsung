@@ -49,7 +49,7 @@ class ProfilRequest extends FormRequest
                 'required',
                 Rule::exists('kabupaten_kota', 'id')->where('provinsi_id', $this->input('provinsi_id')),
             ],
-            // Petani wajib punya alamat karena dipakai untuk serah terima pesanan.
+            // Petani wajib punya alamat karena dipakai untuk pengiriman pesanan.
             'alamat_lengkap' => [$peran === 'petani' ? 'required' : 'nullable', 'string', 'max:500'],
             'tautan_maps' => ['nullable', 'url:http,https', 'max:500', new TautanGoogleMaps],
         ];

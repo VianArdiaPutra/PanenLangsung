@@ -149,7 +149,7 @@
                         <dd class="font-semibold">{{ $produk->tanggal_panen?->translatedFormat('j F Y') ?? '-' }}</dd>
                     </div>
                     <div>
-                        <dt class="text-xs text-slate-500">Serah terima</dt>
+                        <dt class="text-xs text-slate-500">Pengiriman</dt>
                         <dd class="font-semibold">{{ $labelMetode }}</dd>
                     </div>
                     @if ($produk->is_surplus && $produk->batas_segar)
@@ -261,7 +261,7 @@
 
                             <div>
                                 <label for="metode-pesanan" class="block text-sm font-semibold text-slate-700">
-                                    Metode serah terima
+                                    Metode pengiriman
                                 </label>
                                 @if ($produk->metode === 'keduanya')
                                     <select id="metode-pesanan" name="metode" required
@@ -298,7 +298,7 @@
                             </div>
 
                             <p class="text-xs text-slate-500">
-                                Serah terima: {{ $labelMetode }}. Pembayaran dan pengiriman disepakati langsung dengan
+                                Metode pengiriman: {{ $labelMetode }}. Pembayaran dan pengiriman disepakati langsung dengan
                                 petani.
                                 Kuota pesanan aktif Anda maksimal {{ auth()->user()->kuotaPesananAktif() }}.
                             </p>

@@ -133,7 +133,7 @@ class ProdukRequest extends FormRequest
             'harga_normal' => 'Harga normal',
             'stok_tersedia' => 'Stok',
             'tanggal_panen' => 'Tanggal panen',
-            'metode' => 'Metode serah terima',
+            'metode' => 'Metode pengiriman',
             'foto' => 'Foto',
             'alasan_surplus' => 'Alasan surplus',
             'batas_segar' => 'Batas segar',

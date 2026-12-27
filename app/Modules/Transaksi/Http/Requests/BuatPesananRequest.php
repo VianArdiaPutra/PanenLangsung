@@ -38,7 +38,7 @@ class BuatPesananRequest extends FormRequest
         return [
             'produk_id' => 'Produk',
             'jumlah' => 'Jumlah',
-            'metode' => 'Metode serah terima',
+            'metode' => 'Metode pengiriman',
             'catatan_pembeli' => 'Catatan untuk petani',
         ];
     }

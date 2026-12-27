@@ -21,7 +21,7 @@ class HalamanStatisSeeder extends Seeder
                 . config('platform.perpanjangan.maks_kali') . " kali, paling lama +"
                 . config('platform.perpanjangan.maks_jam') . " jam.",
             "5. Privasi\nNomor HP, alamat lengkap, dan tautan Google Maps tidak ditampilkan ke publik. Data tersebut hanya terbuka pada halaman detail pesanan setelah pesanan diterima petani.",
-            "6. Pojok Surplus\nProduk surplus dijual dengan diskon minimal "
+            "6. Diskon Panen\nProduk surplus dijual dengan diskon minimal "
                 . config('platform.surplus.diskon_minimal_persen') . "% dari harga normal dan otomatis hilang dari etalase setelah melewati batas segar.",
             "7. Ulasan\nUlasan hanya dapat diberikan setelah pesanan selesai, satu ulasan untuk setiap pesanan.",
         ]);

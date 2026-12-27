@@ -57,7 +57,7 @@ class PesananService
         if ($data['metode'] === 'keduanya') {
             if (! in_array($metodePilihan, ['diantar_penjual', 'ambil_sendiri'], true)) {
                 throw ValidationException::withMessages([
-                    'metode' => 'Pilih metode serah terima terlebih dahulu.',
+                    'metode' => 'Pilih metode pengiriman terlebih dahulu.',
                 ]);
             }
             $metodeFinal = $metodePilihan;

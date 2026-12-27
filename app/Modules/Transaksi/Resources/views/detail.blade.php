@@ -4,7 +4,6 @@
 @section('judul', 'Detail Pesanan')
 @section('subjudul', $pesanan->kode . ' · Dibuat ' . $pesanan->created_at->translatedFormat('j F Y, H.i'))
 @section('menu_aktif', $peranDiPesanan === 'petani' ? 'petani.pesanan.index' : 'pembeli.pesanan.index')
-@section('submenu_aktif', 'Detail Pesanan')
 
 @section('content')
     @php

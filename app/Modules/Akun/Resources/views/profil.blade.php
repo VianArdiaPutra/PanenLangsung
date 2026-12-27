@@ -123,7 +123,7 @@
 
                         <x-field label="Alamat Lengkap" name="alamat_lengkap" type="textarea" :value="$user->alamat_lengkap"
                             :required="$user->adalah('petani')" :bantuan="$user->adalah('petani')
-                                ? 'Wajib untuk petani, dipakai untuk serah terima pesanan.'
+                                ? 'Wajib untuk petani, dipakai untuk pengiriman pesanan.'
                                 : null" />
 
                         <x-field label="Tautan Google Maps (opsional)" name="tautan_maps" type="url" :value="$user->tautan_maps"

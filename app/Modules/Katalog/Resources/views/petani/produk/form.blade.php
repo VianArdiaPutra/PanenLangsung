@@ -2,7 +2,6 @@
 
 @section('title', $produk->exists ? 'Ubah Produk' : 'Tambah Produk')
 @section('judul', $produk->exists ? 'Ubah Produk' : 'Tambah Produk')
-@section('submenu_aktif', $produk->exists ? 'Ubah Produk' : 'Tambah Produk')
 
 @section('content')
     @php
@@ -99,7 +98,7 @@
                         bantuan="Setelah lewat, produk otomatis hilang dari Pasar Tani." />
                 </div>
 
-                <x-field label="Metode Serah Terima" name="metode" :value="$produk->metode" required kosong="Pilih metode"
+                <x-field label="Metode Pengiriman" name="metode" :value="$produk->metode" required kosong="Pilih metode"
                     :pilihan="$daftarMetode" />
 
                 <x-field label="Deskripsi (opsional)" name="deskripsi" type="textarea" :value="$produk->deskripsi" />

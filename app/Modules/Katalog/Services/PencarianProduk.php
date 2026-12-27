@@ -8,7 +8,7 @@ use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 
-/** Filter bersama untuk Etalase dan Pojok Surplus. */
+/** Filter bersama untuk Etalase dan Diskon Panen. */
 class PencarianProduk
 {
     /** Ambil filter dari query string. Nilai yang tidak valid diabaikan. */

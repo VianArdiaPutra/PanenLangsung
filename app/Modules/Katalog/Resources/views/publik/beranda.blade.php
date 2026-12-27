@@ -93,7 +93,7 @@
     <section class="mx-auto max-w-screen-2xl px-4 pt-12">
         <h2 class="text-2xl font-bold">Cara Kerja</h2>
         <div class="mt-6 grid gap-4 md:grid-cols-3">
-            @foreach ([['1', 'Pilih produk', 'Jelajahi Pasar Tani atau Diskon Panen, lalu pilih hasil panen yang Anda butuhkan.'], ['2', 'Ajukan pesanan', 'Kirim pesanan langsung ke petani. Petani menerima atau menolak dalam batas waktu yang jelas.'], ['3', 'Serah terima langsung', 'Setelah pesanan diterima, kontak dibuka dan Anda menyepakati pembayaran dan pengiriman dengan petani.']] as [$nomor, $judul, $isi])
+            @foreach ([['1', 'Pilih produk', 'Jelajahi Pasar Tani atau Diskon Panen, lalu pilih hasil panen yang Anda butuhkan.'], ['2', 'Ajukan pesanan', 'Kirim pesanan langsung ke petani. Petani menerima atau menolak dalam batas waktu yang jelas.'], ['3', 'Pengiriman & pembayaran', 'Setelah pesanan diterima, kontak dibuka dan Anda menyepakati pembayaran dan pengiriman dengan petani.']] as [$nomor, $judul, $isi])
                 <x-kartu>
                     <div class="p-5">
                         <span
