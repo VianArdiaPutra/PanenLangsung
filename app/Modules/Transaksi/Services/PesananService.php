@@ -129,7 +129,7 @@ class PesananService
 
             if ($p->status !== 'diajukan') {
                 throw ValidationException::withMessages([
-                    'aksi' => 'Pesanan ini tidak lagi berada pada status menunggu konfirmasi.',
+                    'aksi' => 'Pesanan ini tidak lagi menunggu respons petani.',
                 ]);
             }
 
