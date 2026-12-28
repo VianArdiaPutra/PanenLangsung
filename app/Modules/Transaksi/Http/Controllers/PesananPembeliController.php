@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Modules\Transaksi\Contracts\UlasanPesananProvider;
 use App\Modules\Transaksi\Models\Pesanan;
 use App\Modules\Transaksi\Services\PembersihPesananKedaluwarsa;
+use App\Support\PengelompokWaktu;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -27,7 +28,30 @@ class PesananPembeliController extends Controller
             $tab = 'semua';
         }
 
-        $dasar = Pesanan::where('pembeli_id', $user->id);
+        $cari = trim($request->string('q')->toString());
+        $metode = in_array($request->string('metode')->toString(), ['ambil_sendiri', 'diantar_penjual'], true)
+            ? $request->string('metode')->toString()
+            : '';
+        $waktu = PengelompokWaktu::normalisasiRentang($request->string('waktu')->toString());
+        $batas = max(30, $request->integer('batas', 30));
+
+        $dasar = Pesanan::where('pembeli_id', $user->id)
+            ->when($cari !== '', function ($q) use ($cari) {
+                $pola = '%' . addcslashes($cari, '%_\\') . '%';
+
+                $q->where(function ($w) use ($pola) {
+                    $w->where('kode', 'like', $pola)
+                        ->orWhere('snap_nama', 'like', $pola)
+                        ->orWhereHas('petani', function ($u) use ($pola) {
+                            $u->where('name', 'like', $pola)
+                                ->orWhere('nama_toko', 'like', $pola)
+                                ->orWhere('nama_usaha', 'like', $pola);
+                        });
+                });
+            })
+            ->when($metode !== '', fn($q) => $q->where('snap_metode', $metode));
+
+        PengelompokWaktu::terapkanFilter($dasar, $waktu);
 
         $perStatus = (clone $dasar)
             ->selectRaw('status, COUNT(*) as jumlah')
@@ -44,20 +68,28 @@ class PesananPembeliController extends Controller
             'batal' => (int) (($perStatus['ditolak'] ?? 0) + ($perStatus['dibatalkan'] ?? 0)),
         ];
 
-        $pesanan = (clone $dasar)
+        $queryDaftar = (clone $dasar)
             ->with('petani')
             ->when($tab === 'batal', fn($q) => $q->whereIn('status', ['ditolak', 'dibatalkan']))
             ->when($tab !== 'semua' && $tab !== 'batal', fn($q) => $q->where('status', $tab))
-            ->latest()
-            ->paginate(12)
-            ->withQueryString();
+            ->latest();
 
-        $pesananSelesaiIds = $pesanan->getCollection()
+        $totalTab = $hitung[$tab];
+        $hasil = $queryDaftar->take($batas + 1)->get();
+        $adaLagi = $hasil->count() > $batas;
+        $daftarPesanan = $adaLagi ? $hasil->take($batas) : $hasil;
+
+        $pesananSelesaiIds = $daftarPesanan
             ->where('status', 'selesai')
             ->pluck('id')
             ->all();
 
         $sudahDiulas = $ulasanProvider->pesananSudahDiulas($pesananSelesaiIds);
+
+        $kelompokPesanan = PengelompokWaktu::kelompokkan(
+            $daftarPesanan,
+            fn(Pesanan $p) => $p->created_at,
+        );
 
         $aktif = Pesanan::where('pembeli_id', $user->id)->aktif()->count();
         $judul = $user->adalah('petani') ? 'Belanjaan Saya' : 'Pesanan Saya';
@@ -68,8 +100,15 @@ class PesananPembeliController extends Controller
             'subjudul' => "Pantau pesanan yang Anda buat. Kuota aktif terpakai: {$aktif} dari {$user->kuotaPesananAktif()}.",
             'routeDaftar' => 'pembeli.pesanan.index',
             'tabAktif' => $tab,
+            'cari' => $cari,
+            'metode' => $metode,
+            'waktu' => $waktu,
+            'batas' => $batas,
+            'adaLagi' => $adaLagi,
+            'jumlahTampil' => $daftarPesanan->count(),
+            'totalTab' => $totalTab,
             'hitung' => $hitung,
-            'pesanan' => $pesanan,
+            'kelompokPesanan' => $kelompokPesanan,
             'sudahDiulas' => $sudahDiulas,
         ]);
     }

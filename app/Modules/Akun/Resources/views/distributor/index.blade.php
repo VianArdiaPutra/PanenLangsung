@@ -1,20 +1,36 @@
 @extends('layouts.public')
 
-@section('title', 'Mitra Grosir')
+@section('title', 'Mitra')
 
 @section('content')
-    <x-strip-langkah :langkah="[
-        ['Isi jumlah pasokan Anda (kg)', 'untuk melihat mitra yang sanggup menampung hasil panen sebanyak itu.'],
-        ['Cocokkan kategori dan kota', 'agar pengiriman hasil panen lebih efisien.'],
-        ['Lihat profil mitra', 'yang berlencana Profil Lengkap sebagai tanda data usahanya terisi.'],
-    ]" />
+    @php
+        $pengguna = auth()->user();
+        $urlJual = match (true) {
+            !$pengguna => route('register'),
+            $pengguna->peran === 'konsumen' => route('akun.buka-lapak.create'),
+            $pengguna->peran === 'petani' => route('petani.produk.create'),
+            default => null,
+        };
+    @endphp
 
-    <x-hero-halaman judul="Mitra Grosir — Jual hasil panen dalam jumlah besar"
+    <x-hero-halaman judul="Mitra — Jual hasil panen dalam jumlah besar"
         deskripsi="Temukan distributor yang siap menyerap hasil panen petani Pulau Jawa, baik secara rutin maupun musiman."
         gambar="hero-grosir" alt="Peti sayur dan buah di gudang distributor">
-        <a href="#mitra"
-            class="rounded-xl bg-green-800 px-5 py-2.5 text-sm font-semibold text-white transition duration-200 hover:bg-green-900 active:scale-[0.98]">Cari
-            Mitra Grosir</a>
+        <a href="{{ route('etalase') }}"
+            class="rounded-xl bg-green-800 px-5 py-2.5 text-sm font-semibold text-white transition duration-200 hover:bg-green-900 active:scale-[0.98]">Jelajahi
+            Produk</a>
+        @if ($urlJual)
+            <a href="{{ $urlJual }}"
+                class="inline-flex items-center gap-1 px-1 text-sm font-semibold text-slate-700 transition duration-200 hover:text-green-800">
+                Jual Produk
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M7 17 17 7m0 0H8m9 0v9" />
+                </svg>
+            </a>
+        @endif
+        <a href="{{ route('pojok-surplus') }}"
+            class="rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition duration-200 hover:bg-slate-50 active:scale-[0.98]">Lihat
+            Diskon</a>
     </x-hero-halaman>
 
     <div id="mitra" class="mx-auto max-w-screen-2xl scroll-mt-20 px-4 pb-10 pt-8">
@@ -59,7 +75,7 @@
                 @if ($distributor->isEmpty())
                     <x-kartu>
                         <div class="p-10 text-center">
-                            <p class="font-bold">Mitra grosir tidak ditemukan</p>
+                            <p class="font-bold">Mitra tidak ditemukan</p>
                             <p class="mt-1 text-sm text-slate-600">Coba ubah kata kunci atau filter Anda.</p>
                             <a href="{{ route('distributor.index') }}"
                                 class="mt-4 inline-block rounded-xl bg-green-800 px-5 py-2.5 text-sm font-semibold text-white transition duration-200 hover:bg-green-900">

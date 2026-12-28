@@ -23,10 +23,17 @@ class ProdukPetaniController extends Controller
         $status = in_array($request->query('status'), ['tayang', 'tidak-tayang', 'surplus'], true)
             ? $request->query('status')
             : 'semua';
+        $kategoriId = $request->integer('kategori') ?: null;
+        $metode = in_array($request->string('metode')->toString(), ['ambil_sendiri', 'diantar_penjual', 'keduanya'], true)
+            ? $request->string('metode')->toString()
+            : '';
+        $batas = max(30, $request->integer('batas', 30));
 
-        // Hitungan tab dan daftar sama-sama mengikuti pencarian yang sedang aktif.
+        // Hitungan tab dan daftar sama-sama mengikuti pencarian & filter yang sedang aktif.
         $milik = fn() => Produk::where('petani_id', $petaniId)
-            ->when($cari !== '', fn($q) => $q->where('nama', 'like', '%' . addcslashes($cari, '%_\\') . '%'));
+            ->when($cari !== '', fn($q) => $q->where('nama', 'like', '%' . addcslashes($cari, '%_\\') . '%'))
+            ->when($kategoriId !== null, fn($q) => $q->where('kategori_produk_id', $kategoriId))
+            ->when($metode !== '', fn($q) => $q->where('metode', $metode));
 
         $hitung = [
             'semua' => $milik()->count(),
@@ -35,19 +42,37 @@ class ProdukPetaniController extends Controller
             'surplus' => $milik()->surplus()->count(),
         ];
 
-        $produk = $milik()
+        $hasil = $milik()
             ->with('kategori')
             ->when($status === 'tayang', fn($q) => $q->diEtalase())
             ->when($status === 'tidak-tayang', fn($q) => $q->tidakTayang())
             ->when($status === 'surplus', fn($q) => $q->surplus())
             ->latest()
-            ->paginate(10)
-            ->withQueryString();
+            ->take($batas + 1)
+            ->get();
 
-        // Membedakan "belum punya produk" dari "pencarian tidak menemukan apa pun".
+        $adaLagi = $hasil->count() > $batas;
+        $produk = $adaLagi ? $hasil->take($batas) : $hasil;
+        $totalTab = $hitung[$status];
+
+        $daftarKategori = KategoriProduk::orderBy('nama')->pluck('nama', 'id')->all();
+
+        // Membedakan "belum punya produk" dari "pencarian/filter tidak menemukan apa pun".
         $adaProduk = Produk::where('petani_id', $petaniId)->exists();
 
-        return view('katalog::petani.produk.index', compact('produk', 'hitung', 'status', 'cari', 'adaProduk'));
+        return view('katalog::petani.produk.index', compact(
+            'produk',
+            'hitung',
+            'status',
+            'cari',
+            'kategoriId',
+            'metode',
+            'daftarKategori',
+            'batas',
+            'adaLagi',
+            'totalTab',
+            'adaProduk',
+        ));
     }
 
     public function create(): View

@@ -3,7 +3,8 @@
     <x-field label="Nama" name="name" required />
     <x-field label="Peran" name="peran" :pilihan="['a' => 'A']" kosong="Pilih..." />
     <x-field label="Bio" name="bio" type="textarea" :value="$user->bio" />
-    Opsional: bag="updatePassword" untuk form yang memakai error bag khusus.
+    Opsional: bag="updatePassword" untuk form yang memakai error bag khusus,
+    bantuan-merah="true" untuk menampilkan teks bantuan berwarna merah.
 --}}
 @props([
     'label',
@@ -11,9 +12,11 @@
     'type' => 'text',
     'value' => null,
     'bantuan' => null,
+    'bantuanMerah' => false,
     'pilihan' => null,
     'kosong' => null,
     'bag' => 'default',
+    'required' => false,
 ])
 
 @php
@@ -23,10 +26,15 @@
 @endphp
 
 <div>
-    <label for="{{ $name }}" class="block text-sm font-semibold text-slate-700">{{ $label }}</label>
+    <label for="{{ $name }}" class="block text-sm font-semibold text-slate-700">
+        {{ $label }}@if ($required)
+            <span class="ml-0.5 text-red-600" aria-hidden="true">*</span>
+        @endif
+    </label>
 
     @if (is_array($pilihan))
-        <select id="{{ $name }}" name="{{ $name }}" {{ $attributes->merge(['class' => $kelas]) }}>
+        <select id="{{ $name }}" name="{{ $name }}" @required($required)
+            {{ $attributes->merge(['class' => $kelas]) }}>
             @if ($kosong !== null)
                 <option value="">{{ $kosong }}</option>
             @endif
@@ -35,15 +43,15 @@
             @endforeach
         </select>
     @elseif ($type === 'textarea')
-        <textarea id="{{ $name }}" name="{{ $name }}" rows="3" data-autogrow
+        <textarea id="{{ $name }}" name="{{ $name }}" rows="3" data-autogrow @required($required)
             {{ $attributes->merge(['class' => $kelas . ' resize-none overflow-hidden']) }}>{{ $nilai }}</textarea>
     @else
         <input id="{{ $name }}" name="{{ $name }}" type="{{ $type }}"
-            value="{{ $nilai }}" {{ $attributes->merge(['class' => $kelas]) }}>
+            value="{{ $nilai }}" @required($required) {{ $attributes->merge(['class' => $kelas]) }}>
     @endif
 
     @if ($bantuan)
-        <p class="mt-1 text-xs text-slate-500">{{ $bantuan }}</p>
+        <p class="mt-1 text-xs {{ $bantuanMerah ? 'text-red-600' : 'text-slate-500' }}">{{ $bantuan }}</p>
     @endif
 
     @error($name, $bag)

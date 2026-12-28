@@ -1,6 +1,6 @@
 @extends('layouts.public')
 
-@section('title', 'Diskon Panen')
+@section('title', 'Diskon')
 
 @section('content')
     @php
@@ -23,20 +23,34 @@
                 'aktif' => $f['alasan'] === $alasan,
             ];
         }
+
+        $pengguna = auth()->user();
+        $urlJual = match (true) {
+            !$pengguna => route('register'),
+            $pengguna->peran === 'konsumen' => route('akun.buka-lapak.create'),
+            $pengguna->peran === 'petani' => route('petani.produk.create'),
+            default => null,
+        };
     @endphp
 
-    <x-strip-langkah :langkah="[
-        ['Pilih alasan diskon:', 'cepat rusak, tidak lolos grade, atau kelebihan panen.'],
-        ['Perhatikan sisa waktu segar', 'agar produk sampai ke Anda dalam kondisi terbaik.'],
-        ['Pesan lebih hemat', 'dengan potongan minimal ' . $diskon . '% langsung dari petani.'],
-    ]" />
-
-    <x-hero-halaman judul="Diskon Panen — Hemat minimal {{ $diskon }}%, bantu kurangi sisa panen"
+    <x-hero-halaman judul="Diskon — Hemat minimal {{ $diskon }}%, bantu kurangi sisa panen"
         deskripsi="Hasil panen yang masih layak dikonsumsi dengan batas segar yang tertera jelas, dijual lebih hemat langsung oleh petani agar tidak terbuang percuma."
         gambar="hero-diskon" alt="Keranjang sayur dan buah segar">
+        <a href="{{ route('etalase') }}"
+            class="rounded-xl bg-green-800 px-5 py-2.5 text-sm font-semibold text-white transition duration-200 hover:bg-green-900 active:scale-[0.98]">Jelajahi
+            Produk</a>
+        @if ($urlJual)
+            <a href="{{ $urlJual }}"
+                class="inline-flex items-center gap-1 px-1 text-sm font-semibold text-slate-700 transition duration-200 hover:text-green-800">
+                Jual Produk
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M7 17 17 7m0 0H8m9 0v9" />
+                </svg>
+            </a>
+        @endif
         <a href="#produk"
-            class="rounded-xl bg-green-800 px-5 py-2.5 text-sm font-semibold text-white transition duration-200 hover:bg-green-900 active:scale-[0.98]">Lihat
-            Produk Diskon</a>
+            class="rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition duration-200 hover:bg-slate-50 active:scale-[0.98]">Lihat
+            Diskon</a>
     </x-hero-halaman>
 
     <div id="produk" class="mx-auto max-w-screen-2xl scroll-mt-20 px-4 pb-10 pt-8">

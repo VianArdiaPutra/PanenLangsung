@@ -26,13 +26,31 @@
                     </div>
                 </div>
 
-                @if ($user->profilLengkap())
-                    <span class="rounded-lg bg-green-50 px-3 py-1 text-xs font-semibold text-green-800">Profil
-                        Lengkap</span>
-                @else
-                    <span class="rounded-lg bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">Profil Belum
-                        Lengkap</span>
-                @endif
+                @unless ($user->adalah('admin'))
+                    @php
+                        $kelengkapan = $user->kelengkapanProfil();
+                        $kelasBar = match ($kelengkapan['warna']) {
+                            'hijau' => 'bg-green-600',
+                            'kuning' => 'bg-amber-500',
+                            default => 'bg-red-500',
+                        };
+                        $kelasTeks = match ($kelengkapan['warna']) {
+                            'hijau' => 'text-green-700',
+                            'kuning' => 'text-amber-700',
+                            default => 'text-red-600',
+                        };
+                    @endphp
+                    <div class="w-36 shrink-0 text-right"
+                        @if (!empty($kelengkapan['belum'])) title="Belum diisi: {{ implode(', ', $kelengkapan['belum']) }}" @endif>
+                        <div class="h-2 w-full overflow-hidden rounded-full bg-slate-200">
+                            <div class="h-full rounded-full transition-all duration-300 {{ $kelasBar }}"
+                                style="width: {{ $kelengkapan['persen'] }}%;"></div>
+                        </div>
+                        <p class="mt-1.5 text-xs font-bold tabular-nums {{ $kelasTeks }}">
+                            {{ $kelengkapan['persen'] }}%
+                        </p>
+                    </div>
+                @endunless
             </div>
         </x-kartu>
 
@@ -123,12 +141,11 @@
 
                         <x-field label="Alamat Lengkap" name="alamat_lengkap" type="textarea" :value="$user->alamat_lengkap"
                             :required="$user->adalah('petani')" :bantuan="$user->adalah('petani')
-                                ? 'Wajib untuk petani, dipakai untuk pengiriman pesanan.'
-                                : null" />
+                                ? '*Wajib untuk petani, dipakai untuk pengiriman pesanan.'
+                                : null" :bantuan-merah="$user->adalah('petani')" />
 
                         <x-field label="Tautan Google Maps (opsional)" name="tautan_maps" type="url" :value="$user->tautan_maps"
-                            placeholder="https://maps.app.goo.gl/..."
-                            bantuan="Salin tautan lokasi dari aplikasi Google Maps." />
+                            placeholder="https://maps.app.goo.gl/..." bantuan="Salin tautan lokasi dari Google Maps." />
                     </section>
                 @endunless
 

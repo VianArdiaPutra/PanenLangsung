@@ -118,4 +118,47 @@ class User extends Authenticatable
             default => $umum,
         };
     }
+
+    /** Progress bar kelengkapan profil (semua kolom termasuk foto, bio, dan tautan maps). */
+    public function kelengkapanProfil(): array
+    {
+        $kolom = [
+            'Foto profil' => filled($this->foto_profil),
+            'Nomor HP' => filled($this->telepon),
+            'Wilayah' => filled($this->kabupaten_kota_id),
+            'Alamat lengkap' => filled($this->alamat_lengkap),
+            'Tautan Google Maps' => filled($this->tautan_maps),
+        ];
+
+        if ($this->peran === 'petani') {
+            $kolom['Nama toko'] = filled($this->nama_toko);
+            $kolom['Bio'] = filled($this->bio);
+        } elseif ($this->peran === 'distributor') {
+            $kolom['Nama usaha'] = filled($this->nama_usaha);
+            $kolom['Bio'] = filled($this->bio);
+            $kolom['Kapasitas minimum'] = (int) $this->kapasitas_min_kg > 0;
+            $kolom['Kategori dicari'] = ! empty($this->kategori_dicari);
+            $kolom['Syarat pasokan'] = filled($this->syarat_pasokan);
+        }
+
+        $total = count($kolom);
+        $terisi = count(array_filter($kolom));
+        $persen = $total > 0 ? (int) round(($terisi / $total) * 100) : 100;
+        $pentingLengkap = $this->profilLengkap();
+
+        $warna = match (true) {
+            $pentingLengkap => 'hijau',
+            $persen >= 40 => 'kuning',
+            default => 'merah',
+        };
+
+        $belum = array_keys(array_filter($kolom, fn(bool $ok) => ! $ok));
+
+        return [
+            'persen' => $persen,
+            'warna' => $warna,
+            'penting_lengkap' => $pentingLengkap,
+            'belum' => $belum,
+        ];
+    }
 }

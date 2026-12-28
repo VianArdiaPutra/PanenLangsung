@@ -17,12 +17,13 @@
                 : 'Kembali ke Pesanan Saya');
 
         $badgeStatus = match ($pesanan->status) {
-            'diajukan' => 'bg-amber-100 text-amber-800',
-            'diterima' => 'bg-blue-100 text-blue-800',
-            'dikirim_atau_siap' => 'bg-indigo-100 text-indigo-800',
-            'menunggu_konfirmasi' => 'bg-purple-100 text-purple-800',
-            'selesai' => 'bg-green-100 text-green-800',
-            default => 'bg-slate-100 text-slate-600',
+            'diajukan' => 'text-amber-500',
+            'diterima' => 'text-blue-600',
+            'dikirim_atau_siap' => 'text-sky-600',
+            'menunggu_konfirmasi' => 'text-purple-600',
+            'selesai' => 'text-green-600',
+            'ditolak', 'dibatalkan' => 'text-red-600',
+            default => 'text-slate-500',
         };
 
         $wilayahLawan = collect([$lawan?->kabupatenKota?->nama, $lawan?->kabupatenKota?->provinsi?->nama])
@@ -147,7 +148,8 @@
             <section class="rounded-2xl border border-slate-200 bg-white p-5">
                 <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
                     <div class="flex items-center gap-2.5">
-                        <span class="rounded-full px-3 py-1 text-xs font-bold {{ $badgeStatus }}">
+                        <span class="inline-flex items-center gap-1.5 text-xs font-bold {{ $badgeStatus }}">
+                            <span class="h-2 w-2 shrink-0 rounded-full bg-current" aria-hidden="true"></span>
                             {{ $pesanan->labelStatus() }}
                         </span>
                         <span class="text-xs text-slate-500">{{ $pesanan->labelMetode() }}</span>

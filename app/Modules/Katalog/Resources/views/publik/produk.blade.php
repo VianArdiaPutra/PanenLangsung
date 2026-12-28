@@ -230,7 +230,7 @@
                         <p class="text-sm text-slate-600">Akun admin tidak dapat membuat pesanan.</p>
                     @else
                         <h2 class="mb-4 text-sm font-bold">Atur pesanan</h2>
-                        <form method="POST" action="{{ route('pesanan.store') }}" data-form-pesanan
+                        <form method="POST" action="{{ route('pesanan.store') }}" data-form-pesanan novalidate
                             data-harga="{{ $produk->harga }}" data-nama="{{ $produk->nama }}"
                             data-satuan="{{ $produk->satuan }}"
                             data-konfirmasi="Kirim pesanan **1 {{ $produk->satuan }} {{ $produk->nama }}** ke petani?"
@@ -241,7 +241,8 @@
 
                             <div>
                                 <label for="jumlah-pesanan" class="block text-sm font-semibold text-slate-700">
-                                    Jumlah ({{ $produk->satuan }})
+                                    Jumlah ({{ $produk->satuan }})<span class="ml-0.5 text-red-600"
+                                        aria-hidden="true">*</span>
                                 </label>
                                 <div class="mt-1 flex items-center gap-3">
                                     <input id="jumlah-pesanan" type="number" name="jumlah" min="1"
@@ -254,18 +255,22 @@
                                             {{ $produk->satuan }}</strong>
                                     </p>
                                 </div>
+                                <p class="mt-1 hidden text-xs text-red-600" data-error-jumlah role="alert"></p>
                                 @error('jumlah')
-                                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                                    <p class="mt-1 text-xs text-red-600" data-server-error="jumlah">{{ $message }}</p>
                                 @enderror
                             </div>
 
                             <div>
                                 <label for="metode-pesanan" class="block text-sm font-semibold text-slate-700">
                                     Metode pengiriman
+                                    @if ($produk->metode === 'keduanya')
+                                        <span class="ml-0.5 text-red-600" aria-hidden="true">*</span>
+                                    @endif
                                 </label>
                                 @if ($produk->metode === 'keduanya')
                                     <select id="metode-pesanan" name="metode" required
-                                        class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-green-800 focus:outline-none focus:ring-1 focus:ring-green-800">
+                                        class="mt-1 w-full rounded-xl border border-slate-300 bg-white py-2 pl-3 pr-8 text-sm focus:border-green-800 focus:outline-none focus:ring-1 focus:ring-green-800">
                                         <option value="" disabled @selected(!old('metode'))>Pilih metode
                                             pengiriman</option>
                                         <option value="ambil_sendiri" @selected(old('metode') === 'ambil_sendiri')>
@@ -282,8 +287,9 @@
                                         {{ $labelMetode }}
                                     </p>
                                 @endif
+                                <p class="mt-1 hidden text-xs text-red-600" data-error-metode role="alert"></p>
                                 @error('metode')
-                                    <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                                    <p class="mt-1 text-xs text-red-600" data-server-error="metode">{{ $message }}</p>
                                 @enderror
                             </div>
 
@@ -308,6 +314,101 @@
                                 Buat Pesanan
                             </button>
                         </form>
+
+                        <script>
+                            (() => {
+                                const form = document.querySelector('[data-form-pesanan]');
+                                if (!form) return;
+
+                                const jumlahInput = form.querySelector('#jumlah-pesanan');
+                                const metodeInput = form.querySelector('select[name="metode"]');
+                                const errorJumlah = form.querySelector('[data-error-jumlah]');
+                                const errorMetode = form.querySelector('[data-error-metode]');
+                                const satuan = form.dataset.satuan || '';
+
+                                const setStatusInput = (el, salah) => {
+                                    if (!el) return;
+                                    el.classList.toggle('border-slate-300', !salah);
+                                    el.classList.toggle('focus:border-green-800', !salah);
+                                    el.classList.toggle('focus:ring-green-800', !salah);
+                                    el.classList.toggle('border-red-500', salah);
+                                    el.classList.toggle('focus:border-red-500', salah);
+                                    el.classList.toggle('focus:ring-red-500', salah);
+                                    el.setAttribute('aria-invalid', salah ? 'true' : 'false');
+                                };
+
+                                const tampilkanError = (input, el, nama, pesan) => {
+                                    const serverEl = form.querySelector(`[data-server-error="${nama}"]`);
+                                    if (serverEl) serverEl.classList.add('hidden');
+                                    el.textContent = pesan;
+                                    el.classList.remove('hidden');
+                                    setStatusInput(input, true);
+                                };
+
+                                const bersihkanError = (input, el, nama) => {
+                                    const serverEl = form.querySelector(`[data-server-error="${nama}"]`);
+                                    if (serverEl) serverEl.classList.add('hidden');
+                                    el.textContent = '';
+                                    el.classList.add('hidden');
+                                    setStatusInput(input, false);
+                                };
+
+                                if (jumlahInput && errorJumlah) {
+                                    jumlahInput.addEventListener('input', () => bersihkanError(jumlahInput, errorJumlah, 'jumlah'));
+                                }
+
+                                if (metodeInput && errorMetode) {
+                                    metodeInput.addEventListener('change', () => bersihkanError(metodeInput, errorMetode, 'metode'));
+                                }
+
+                                window.addEventListener('submit', (e) => {
+                                    if (e.target !== form) return;
+
+                                    let pertamaSalah = null;
+
+                                    if (jumlahInput && errorJumlah) {
+                                        const rawJumlah = jumlahInput.value.trim();
+                                        const angkaJumlah = Number(rawJumlah);
+                                        const maxStok = Number(jumlahInput.max || Infinity);
+
+                                        if (jumlahInput.validity?.badInput) {
+                                            tampilkanError(jumlahInput, errorJumlah, 'jumlah',
+                                                '*Masukkan jumlah berupa angka bulat yang valid.');
+                                            pertamaSalah ??= jumlahInput;
+                                        } else if (rawJumlah === '') {
+                                            tampilkanError(jumlahInput, errorJumlah, 'jumlah', '*Kolom jumlah wajib diisi.');
+                                            pertamaSalah ??= jumlahInput;
+                                        } else if (!Number.isInteger(angkaJumlah) || angkaJumlah < 1) {
+                                            tampilkanError(jumlahInput, errorJumlah, 'jumlah', `*Jumlah minimal 1 ${satuan}.`
+                                                .trim());
+                                            pertamaSalah ??= jumlahInput;
+                                        } else if (angkaJumlah > maxStok) {
+                                            tampilkanError(jumlahInput, errorJumlah, 'jumlah',
+                                                `*Jumlah melebihi stok tersedia (${maxStok} ${satuan}).`.trim());
+                                            pertamaSalah ??= jumlahInput;
+                                        } else {
+                                            bersihkanError(jumlahInput, errorJumlah, 'jumlah');
+                                        }
+                                    }
+
+                                    if (metodeInput && errorMetode) {
+                                        if (metodeInput.value === '') {
+                                            tampilkanError(metodeInput, errorMetode, 'metode',
+                                                '*Kolom metode pengiriman wajib diisi.');
+                                            pertamaSalah ??= metodeInput;
+                                        } else {
+                                            bersihkanError(metodeInput, errorMetode, 'metode');
+                                        }
+                                    }
+
+                                    if (pertamaSalah) {
+                                        e.preventDefault();
+                                        e.stopImmediatePropagation();
+                                        pertamaSalah.focus();
+                                    }
+                                }, true);
+                            })();
+                        </script>
                     @endif
                 </div>
             </div>

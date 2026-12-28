@@ -1,6 +1,6 @@
 @extends('layouts.public')
 
-@section('title', 'Pasar Tani')
+@section('title', 'Pasar')
 
 @section('content')
     @php
@@ -33,14 +33,8 @@
         };
     @endphp
 
-    <x-strip-langkah :langkah="[
-        ['Telusuri kategori', 'atau ketik nama produk di kolom cari untuk menemukan hasil panen yang Anda butuhkan.'],
-        ['Saring wilayah dan tipe produk', 'untuk membandingkan harga, stok, dan tanggal panen antar petani.'],
-        ['Buka halaman produk', 'untuk melihat detailnya, lalu ajukan pesanan langsung ke petani.'],
-    ]" />
-
-    <x-hero-halaman judul="Pasar Tani — Hasil panen segar langsung dari petani"
-        deskripsi="Telusuri hasil panen reguler dan produk Diskon Panen dari petani Pulau Jawa, lengkap dengan informasi stok dan tanggal panen yang jelas."
+    <x-hero-halaman judul="Pasar — Hasil panen segar langsung dari petani"
+        deskripsi="Telusuri hasil panen reguler dan produk Diskon dari petani Pulau Jawa, lengkap dengan informasi stok dan tanggal panen yang jelas."
         gambar="hero-pasar" alt="Sayur dan hasil panen segar">
         <a href="#produk"
             class="rounded-xl bg-green-800 px-5 py-2.5 text-sm font-semibold text-white transition duration-200 hover:bg-green-900 active:scale-[0.98]">Jelajahi
@@ -56,7 +50,7 @@
         @endif
         <a href="{{ route('pojok-surplus') }}"
             class="rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition duration-200 hover:bg-slate-50 active:scale-[0.98]">Lihat
-            Diskon Panen</a>
+            Diskon</a>
     </x-hero-halaman>
 
     <div id="produk" class="mx-auto max-w-screen-2xl scroll-mt-20 px-4 pb-10 pt-8">
