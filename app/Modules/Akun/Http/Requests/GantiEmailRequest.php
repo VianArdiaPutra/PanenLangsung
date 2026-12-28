@@ -20,8 +20,12 @@ class GantiEmailRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'email' => ['required', 'email:rfc,dns', 'max:255', Rule::unique('users', 'email')->ignore($this->user()->id)],
-            'password' => ['required', 'current_password'],
+            'email' => [
+                'required',
+                config('platform.email.validasi_dns', true) ? 'email:rfc,dns' : 'email:rfc',
+                'max:255',
+                Rule::unique('users', 'email')->ignore($this->user()->id),
+            ],
         ];
     }
 

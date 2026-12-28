@@ -73,6 +73,10 @@ return [
         'kode_negara' => '62',
     ],
 
+    'email' => [
+        'validasi_dns' => env('VALIDASI_EMAIL_DNS', true),
+    ],
+
     // Tenggat, dievaluasi saat halaman diakses (tanpa cron job).
     'tenggat' => [
         'respons_petani_jam'      => 24,
