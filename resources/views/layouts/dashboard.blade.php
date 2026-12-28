@@ -1,116 +1,9 @@
 @php
     $user = auth()->user();
-    $notifikasiPesanan = $notifikasiPesanan ?? ['jumlah' => 0, 'daftar' => []];
+    $notifikasiPesanan = $notifikasiPesanan ?? ['jumlah' => 0, 'daftar' => [], 'kelompok' => []];
     $isiPenuh = \Illuminate\Support\Facades\View::hasSection('isi_penuh');
     $adaAksiBawah = \Illuminate\Support\Facades\View::hasSection('aksi_bawah');
     $menuAktifOverride = trim((string) \Illuminate\Support\Facades\View::yieldContent('menu_aktif'));
-
-    $cekAktif = function (string $route, string|array $pola) use ($menuAktifOverride): bool {
-        if ($menuAktifOverride !== '') {
-            return $menuAktifOverride === $route;
-        }
-
-        return request()->routeIs($pola);
-    };
-
-    // Daftar menu. Item dengan 'anak' tampil sebagai dropdown buka-tutup.
-    $semuaMenu = [
-        ['label' => 'Beranda', 'route' => 'beranda', 'aktif' => 'beranda'],
-        [
-            'label' => 'Produk Saya',
-            'peran' => ['petani'],
-            'anak' => [
-                [
-                    'label' => 'Daftar Produk',
-                    'route' => 'petani.produk.index',
-                    'aktif' => ['petani.produk.index', 'petani.produk.edit'],
-                ],
-                [
-                    'label' => 'Tambah Produk',
-                    'route' => 'petani.produk.create',
-                    'aktif' => 'petani.produk.create',
-                ],
-            ],
-        ],
-        [
-            'label' => 'Pesanan',
-            'peran' => ['petani'],
-            'anak' => [
-                [
-                    'label' => 'Pesanan Masuk',
-                    'route' => 'petani.pesanan.index',
-                    'aktif' => 'petani.pesanan.*',
-                ],
-                [
-                    'label' => 'Belanjaan Saya',
-                    'route' => 'pembeli.pesanan.index',
-                    'aktif' => 'pembeli.pesanan.*',
-                ],
-            ],
-        ],
-        [
-            'label' => 'Pesanan Saya',
-            'route' => 'pembeli.pesanan.index',
-            'aktif' => 'pembeli.pesanan.*',
-            'peran' => ['konsumen', 'distributor'],
-        ],
-        [
-            'label' => 'Buka Lapak',
-            'route' => 'akun.buka-lapak.create',
-            'aktif' => 'akun.buka-lapak.*',
-            'peran' => ['konsumen'],
-        ],
-        [
-            'label' => 'Dashboard Admin',
-            'route' => 'admin.dashboard',
-            'aktif' => 'admin.dashboard',
-            'peran' => ['admin'],
-        ],
-        [
-            'label' => 'Manajemen Akun',
-            'route' => 'admin.akun.index',
-            'aktif' => 'admin.akun.*',
-            'peran' => ['admin'],
-        ],
-        [
-            'label' => 'Moderasi Produk',
-            'route' => 'admin.produk.index',
-            'aktif' => 'admin.produk.*',
-            'peran' => ['admin'],
-        ],
-        [
-            'label' => 'Moderasi Ulasan',
-            'route' => 'admin.ulasan.index',
-            'aktif' => 'admin.ulasan.*',
-            'peran' => ['admin'],
-        ],
-        ['label' => 'Profil', 'route' => 'profile.edit', 'aktif' => 'profile.*'],
-    ];
-
-    $menu = collect($semuaMenu)
-        ->filter(fn($m) => empty($m['peran']) || in_array($user->peran, $m['peran'], true))
-        ->map(function ($m) use ($cekAktif) {
-            if (!empty($m['anak'])) {
-                $anak = collect($m['anak'])
-                    ->map(
-                        fn($sub) => $sub + [
-                            'ada' => \Illuminate\Support\Facades\Route::has($sub['route']),
-                            'aktif_sekarang' => $cekAktif($sub['route'], $sub['aktif']),
-                        ],
-                    )
-                    ->all();
-
-                $m['anak'] = $anak;
-                $m['terbuka'] = collect($anak)->contains('aktif_sekarang', true);
-
-                return $m;
-            }
-
-            $m['ada'] = \Illuminate\Support\Facades\Route::has($m['route']);
-            $m['aktif_sekarang'] = $cekAktif($m['route'], $m['aktif']);
-
-            return $m;
-        });
 @endphp
 <!DOCTYPE html>
 <html lang="id">
@@ -127,97 +20,55 @@
         rel="stylesheet">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <style>
-        .sidebar-dropdown-isi {
-            display: grid;
-            grid-template-rows: 0fr;
-            opacity: 0;
-            transition: grid-template-rows 220ms cubic-bezier(0.4, 0, 0.2, 1), opacity 180ms ease;
-        }
-
-        .sidebar-dropdown-item[data-terbuka="true"]>.sidebar-dropdown-isi {
-            grid-template-rows: 1fr;
-            opacity: 1;
-        }
-
-        .sidebar-plus-v {
-            transition: transform 200ms ease, opacity 180ms ease;
-            transform-origin: center;
-        }
-
-        .sidebar-dropdown-item[data-terbuka="true"]>.sidebar-dropdown-kepala .sidebar-plus-v {
-            transform: scaleY(0);
-            opacity: 0;
-        }
-    </style>
     @stack('head')
 </head>
 
 <body class="{{ $isiPenuh ? 'h-dvh overflow-hidden' : 'min-h-dvh' }} bg-slate-50 text-slate-900 antialiased">
     <div class="flex {{ $isiPenuh ? 'h-dvh' : 'min-h-dvh' }}">
 
-        {{-- Sidebar tetap: hanya daftar menu yang bisa digulir, akun dan tombol Keluar selalu terlihat --}}
-        <aside id="sidebar"
-            class="fixed inset-y-0 left-0 z-40 hidden w-64 shrink-0 flex-col border-r border-slate-200 bg-white {{ $isiPenuh ? 'md:static md:flex' : 'md:sticky md:top-0 md:flex md:h-dvh' }}">
+        {{-- Sidebar tetap khusus desktop (memakai isi menu yang sama dengan drawer mobile) --}}
+        <aside
+            class="hidden w-64 shrink-0 flex-col border-r border-slate-200 bg-white {{ $isiPenuh ? 'md:static md:flex' : 'md:sticky md:top-0 md:flex md:h-dvh' }}">
             <div class="flex h-16 shrink-0 items-center border-b border-slate-200 px-5">
                 <a href="{{ url('/') }}" class="text-lg font-bold text-green-800">{{ config('app.name') }}</a>
             </div>
 
-            <nav class="flex-1 space-y-1 overflow-y-auto p-3">
-                @foreach ($menu as $item)
-                    @if (!empty($item['anak']))
-                        <div class="sidebar-dropdown-item" data-dropdown-item
-                            data-terbuka="{{ $item['terbuka'] ? 'true' : 'false' }}">
-                            <button type="button" data-dropdown-tombol
-                                aria-expanded="{{ $item['terbuka'] ? 'true' : 'false' }}"
-                                class="sidebar-dropdown-kepala flex w-full items-center justify-between px-4 py-2 text-left transition-colors duration-200 {{ $item['terbuka'] ? 'text-base font-bold text-slate-900' : 'text-sm font-medium text-slate-500 hover:text-slate-900' }}">
-                                <span>{{ $item['label'] }}</span>
-                                <span class="relative flex h-4 w-4 shrink-0 items-center justify-center text-slate-400">
-                                    <span class="block h-px w-2.5 bg-current"></span>
-                                    <span class="sidebar-plus-v absolute block h-2.5 w-px bg-current"></span>
-                                </span>
-                            </button>
-
-                            <div class="sidebar-dropdown-isi">
-                                <div class="overflow-hidden">
-                                    <div class="ml-4 mt-0.5 space-y-0.5 border-l border-slate-200 pl-3 pb-1">
-                                        @foreach ($item['anak'] as $sub)
-                                            @if ($sub['ada'])
-                                                <a href="{{ route($sub['route']) }}"
-                                                    class="block py-1.5 pl-2 transition-colors duration-200 {{ $sub['aktif_sekarang'] ? 'text-sm font-bold text-slate-900' : 'text-sm font-medium text-slate-500 hover:text-slate-900' }}">
-                                                    {{ $sub['label'] }}
-                                                </a>
-                                            @endif
-                                        @endforeach
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    @elseif ($item['ada'])
-                        <a href="{{ route($item['route']) }}"
-                            class="block px-4 py-2 transition-colors duration-200 {{ $item['aktif_sekarang'] ? 'text-base font-bold text-slate-900' : 'text-sm font-medium text-slate-500 hover:text-slate-900' }}">
-                            {{ $item['label'] }}
-                        </a>
-                    @else
-                        <span class="flex items-center justify-between px-4 py-2 text-sm font-medium text-slate-400">
-                            {{ $item['label'] }}
-                            <span class="rounded-md bg-slate-100 px-2 py-0.5 text-xs">Segera</span>
-                        </span>
-                    @endif
-                @endforeach
-            </nav>
+            <x-isi-nav-akun :menu-aktif="$menuAktifOverride" />
 
             <div class="shrink-0 border-t border-slate-200 p-3">
-                <p class="truncate px-4 text-sm font-semibold">{{ $user->name }}</p>
-                <p class="px-4 pb-2 text-xs capitalize text-slate-500">{{ $user->peran }}</p>
+                <div class="mb-2 flex items-center gap-2.5 px-3">
+                    <span class="block h-9 w-9 shrink-0 overflow-hidden rounded-full bg-green-50">
+                        @if ($user->fotoProfilUrl())
+                            <img src="{{ $user->fotoProfilUrl() }}" alt="Foto profil"
+                                class="h-full w-full object-cover">
+                        @else
+                            <span
+                                class="flex h-full w-full items-center justify-center text-xs font-bold text-green-800">
+                                {{ \Illuminate\Support\Str::of($user->name)->substr(0, 1)->upper() }}
+                            </span>
+                        @endif
+                    </span>
+                    <div class="min-w-0 flex-1">
+                        <p class="truncate text-sm font-semibold text-slate-900">{{ $user->name }}</p>
+                        <p class="truncate text-xs text-slate-500">{{ $user->email }}</p>
+                        <p class="mt-0.5 text-[11px] font-medium capitalize text-slate-400">{{ $user->peran }}</p>
+                    </div>
+                </div>
+
                 <form method="POST" action="{{ route('logout') }}"
-                    data-konfirmasi="Anda akan keluar dari akun **{{ auth()->user()->email }}**."
+                    data-konfirmasi="Anda akan keluar dari akun **{{ $user->email }}**."
                     data-konfirmasi-judul="Yakin ingin keluar?" data-konfirmasi-tombol="Ya, keluar"
                     data-konfirmasi-bahaya>
                     @csrf
                     <button type="submit"
-                        class="w-full rounded-xl px-4 py-2 text-left text-sm font-semibold text-red-600 transition duration-200 hover:bg-red-50">
-                        Keluar
+                        class="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-sm font-semibold text-red-600 transition-colors duration-200 hover:text-red-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500/30">
+                        <svg class="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                            <polyline points="16 17 21 12 16 7" />
+                            <line x1="21" x2="9" y1="12" y2="12" />
+                        </svg>
+                        <span>Keluar</span>
                     </button>
                 </form>
             </div>
@@ -226,7 +77,8 @@
         <div class="flex min-w-0 flex-1 flex-col">
             {{-- Bar atas khusus HP --}}
             <header class="flex h-14 shrink-0 items-center gap-3 border-b border-slate-200 bg-white px-4 md:hidden">
-                <button id="sidebar-tombol" type="button" aria-label="Buka menu"
+                <button id="sidebar-tombol" type="button" aria-label="Buka menu" aria-expanded="false"
+                    aria-controls="menu-mobile" data-drawer-buka="menu-mobile"
                     class="rounded-xl border border-slate-200 p-2 text-slate-700">
                     <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16" />
@@ -239,7 +91,7 @@
             </header>
 
             <main
-                class="flex min-h-0 flex-1 flex-col p-4 md:px-10 md:py-8 {{ $isiPenuh ? 'overflow-y-auto pb-24 md:pb-24' : '' }} {{ $adaAksiBawah ? 'pb-24 md:pb-8' : '' }}">
+                class="flex min-h-0 flex-1 flex-col p-4 pb-20 md:px-10 md:py-8 {{ $isiPenuh ? 'overflow-y-auto md:pb-8' : '' }} {{ $adaAksiBawah ? 'pb-24 md:pb-8' : '' }}">
                 <div class="mb-5 flex shrink-0 items-start justify-between gap-4">
                     <div>
                         <h1 class="text-2xl font-bold">@yield('judul', 'Akun')</h1>
@@ -273,30 +125,17 @@
         </div>
     </div>
 
-    @hasSection('aksi_bawah')
+    {{-- Drawer mobile yang sama persis dengan halaman publik --}}
+    <x-drawer-menu class="md:hidden" :menu-aktif="$menuAktifOverride" />
+
+    @if ($adaAksiBawah)
         <div class="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white p-3 md:hidden">
             @yield('aksi_bawah')
         </div>
+    @else
+        <x-nav-bawah class="md:hidden" />
     @endif
 
-    <script>
-        document.getElementById('sidebar-tombol')?.addEventListener('click', () => {
-            const sidebar = document.getElementById('sidebar');
-            sidebar.classList.toggle('hidden');
-            sidebar.classList.toggle('flex');
-        });
-
-        document.querySelectorAll('[data-dropdown-tombol]').forEach((tombol) => {
-            tombol.addEventListener('click', () => {
-                const item = tombol.closest('[data-dropdown-item]');
-                if (!item) return;
-
-                const akanBuka = item.dataset.terbuka !== 'true';
-                item.dataset.terbuka = akanBuka ? 'true' : 'false';
-                tombol.setAttribute('aria-expanded', akanBuka ? 'true' : 'false');
-            });
-        });
-    </script>
     @stack('scripts')
 </body>
 

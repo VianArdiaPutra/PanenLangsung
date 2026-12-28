@@ -12,11 +12,12 @@ use App\Modules\Akun\Http\Controllers\ProfilController;
 use App\Modules\Akun\Http\Controllers\WilayahController;
 use Illuminate\Support\Facades\Route;
 
+
 // Publik
 Route::get('/syarat-ketentuan', [HalamanStatisController::class, 'show'])
     ->defaults('slug', 'syarat-dan-ketentuan')
     ->name('syarat-ketentuan');
-
+Route::view('/panduan', 'akun::panduan')->name('panduan');
 Route::get('/api/wilayah/kabupaten/{provinsi}', [WilayahController::class, 'kabupaten'])
     ->name('api.wilayah.kabupaten');
 
