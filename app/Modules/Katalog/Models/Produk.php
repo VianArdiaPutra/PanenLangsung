@@ -32,6 +32,8 @@ class Produk extends Model
         'alasan_surplus',
         'batas_segar',
         'aktif',
+        'diturunkan_admin_at',
+        'alasan_moderasi',
     ];
 
     protected function casts(): array
@@ -41,6 +43,7 @@ class Produk extends Model
             'aktif' => 'boolean',
             'batas_segar' => 'datetime',
             'tanggal_panen' => 'date',
+            'diturunkan_admin_at' => 'datetime',
         ];
     }
 
@@ -55,13 +58,14 @@ class Produk extends Model
     }
 
     /**
-     * Produk yang boleh tampil di etalase publik: produk aktif, stok ada,
-     * surplus belum lewat batas_segar, dan akun petaninya aktif.
+     * Produk yang boleh tampil di etalase publik: produk aktif, tidak diturunkan admin,
+     * stok ada, surplus belum lewat batas_segar, dan akun petaninya aktif.
      * Dievaluasi saat query, jadi tanpa cron job.
      */
     public function scopeDiEtalase(Builder $query): Builder
     {
         return $query->where('aktif', true)
+            ->whereNull('diturunkan_admin_at')
             ->where('stok_tersedia', '>', 0)
             ->where(function (Builder $q) {
                 $q->where('is_surplus', false)
@@ -76,11 +80,12 @@ class Produk extends Model
         return $query->where('is_surplus', true);
     }
 
-    /** Untuk daftar milik petani: nonaktif, stok habis, atau surplus yang sudah lewat batas segar. */
+    /** Untuk daftar milik petani: diturunkan admin, nonaktif, stok habis, atau surplus lewat batas segar. */
     public function scopeTidakTayang(Builder $query): Builder
     {
         return $query->where(function (Builder $q) {
-            $q->where('aktif', false)
+            $q->whereNotNull('diturunkan_admin_at')
+                ->orWhere('aktif', false)
                 ->orWhere('stok_tersedia', '<', 1)
                 ->orWhere(function (Builder $s) {
                     $s->where('is_surplus', true)
@@ -88,6 +93,11 @@ class Produk extends Model
                         ->where('batas_segar', '<=', now());
                 });
         });
+    }
+
+    public function diturunkanAdmin(): bool
+    {
+        return $this->diturunkan_admin_at !== null;
     }
 
     public function diskonPersen(): int
@@ -123,10 +133,11 @@ class Produk extends Model
         ]);
     }
 
-    /** tayang | lewat_batas_segar | stok_habis | nonaktif */
+    /** tayang | diturunkan_admin | lewat_batas_segar | stok_habis | nonaktif */
     public function statusTayang(): string
     {
         return match (true) {
+            $this->diturunkanAdmin() => 'diturunkan_admin',
             ! $this->aktif => 'nonaktif',
             $this->lewatBatasSegar() => 'lewat_batas_segar',
             $this->stok_tersedia < 1 => 'stok_habis',

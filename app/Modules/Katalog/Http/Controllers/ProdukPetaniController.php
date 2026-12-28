@@ -145,6 +145,12 @@ class ProdukPetaniController extends Controller
     {
         $this->pastikanMilik($request, $produk);
 
+        if ($produk->diturunkanAdmin()) {
+            return back()->withErrors([
+                'tayang' => 'Produk ini dibekukan oleh admin dan tidak dapat ditayangkan kembali sampai dipulihkan.',
+            ]);
+        }
+
         $produk->update(['aktif' => true]);
 
         $pesan = $produk->statusTayang() === 'tayang'

@@ -44,7 +44,8 @@ class ReputasiProviderService implements UlasanPesananProvider, ReputasiPetaniPr
 
     public function ringkasanDanUlasan(int $petaniId, int $batasUlasan = 6): array
     {
-        $perBintang = Ulasan::where('petani_id', $petaniId)
+        $perBintang = Ulasan::tampil()
+            ->where('petani_id', $petaniId)
             ->selectRaw('rating, COUNT(*) as jumlah')
             ->groupBy('rating')
             ->pluck('jumlah', 'rating');
@@ -62,7 +63,8 @@ class ReputasiProviderService implements UlasanPesananProvider, ReputasiPetaniPr
 
         $rataRating = $jumlahUlasan > 0 ? round($jumlahSkor / $jumlahUlasan, 1) : null;
 
-        $daftar = Ulasan::where('petani_id', $petaniId)
+        $daftar = Ulasan::tampil()
+            ->where('petani_id', $petaniId)
             ->with('pembeli')
             ->latest()
             ->limit($batasUlasan)
@@ -93,7 +95,8 @@ class ReputasiProviderService implements UlasanPesananProvider, ReputasiPetaniPr
         $halaman = max(1, $halaman);
         $perHalaman = max(1, min(20, $perHalaman));
 
-        $query = Ulasan::where('petani_id', $petaniId)
+        $query = Ulasan::tampil()
+            ->where('petani_id', $petaniId)
             ->when($rating !== null && $rating >= 1 && $rating <= 5, fn($q) => $q->where('rating', $rating));
 
         $total = (clone $query)->count();
@@ -132,7 +135,8 @@ class ReputasiProviderService implements UlasanPesananProvider, ReputasiPetaniPr
             return [];
         }
 
-        return Ulasan::whereIn('petani_id', $ids)
+        return Ulasan::tampil()
+            ->whereIn('petani_id', $ids)
             ->selectRaw('petani_id, COUNT(*) as jumlah, AVG(rating) as rata')
             ->groupBy('petani_id')
             ->get()
@@ -153,7 +157,8 @@ class ReputasiProviderService implements UlasanPesananProvider, ReputasiPetaniPr
             return [];
         }
 
-        return Ulasan::whereIn('produk_id', $ids)
+        return Ulasan::tampil()
+            ->whereIn('produk_id', $ids)
             ->selectRaw('produk_id, COUNT(*) as jumlah, AVG(rating) as rata')
             ->groupBy('produk_id')
             ->get()
@@ -168,7 +173,8 @@ class ReputasiProviderService implements UlasanPesananProvider, ReputasiPetaniPr
 
     public function ringkasanProduk(int $produkId): array
     {
-        $perBintang = Ulasan::where('produk_id', $produkId)
+        $perBintang = Ulasan::tampil()
+            ->where('produk_id', $produkId)
             ->selectRaw('rating, COUNT(*) as jumlah')
             ->groupBy('rating')
             ->pluck('jumlah', 'rating');
@@ -197,7 +203,8 @@ class ReputasiProviderService implements UlasanPesananProvider, ReputasiPetaniPr
         $halaman = max(1, $halaman);
         $perHalaman = max(1, min(20, $perHalaman));
 
-        $query = Ulasan::where('produk_id', $produkId)
+        $query = Ulasan::tampil()
+            ->where('produk_id', $produkId)
             ->when($rating !== null && $rating >= 1 && $rating <= 5, fn($q) => $q->where('rating', $rating));
 
         $total = (clone $query)->count();

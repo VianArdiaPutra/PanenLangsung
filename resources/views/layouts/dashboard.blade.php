@@ -60,6 +60,30 @@
             'aktif' => 'akun.buka-lapak.*',
             'peran' => ['konsumen'],
         ],
+        [
+            'label' => 'Dashboard Admin',
+            'route' => 'admin.dashboard',
+            'aktif' => 'admin.dashboard',
+            'peran' => ['admin'],
+        ],
+        [
+            'label' => 'Manajemen Akun',
+            'route' => 'admin.akun.index',
+            'aktif' => 'admin.akun.*',
+            'peran' => ['admin'],
+        ],
+        [
+            'label' => 'Moderasi Produk',
+            'route' => 'admin.produk.index',
+            'aktif' => 'admin.produk.*',
+            'peran' => ['admin'],
+        ],
+        [
+            'label' => 'Moderasi Ulasan',
+            'route' => 'admin.ulasan.index',
+            'aktif' => 'admin.ulasan.*',
+            'peran' => ['admin'],
+        ],
         ['label' => 'Profil', 'route' => 'profile.edit', 'aktif' => 'profile.*'],
     ];
 
