@@ -1,58 +1,147 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# PanenLangsung
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Platform perdagangan hasil pertanian langsung dari petani ke konsumen dan distributor B2B untuk memangkas rantai distribusi panjang serta mengurangi _food waste_ hasil panen segar.
 
-## About Laravel
+Dikembangkan untuk **IT Competition 2026** — Tema _"Empowering Innovation Through Technology"_, Subtema **Pertanian dan Ketahanan Pangan**.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- **Live Demo:** `https://panenlangsung.my.id`
+- **Repository:** `https://github.com/VianArdiaPutra/PanenLangsung`
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+---
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Fitur Utama
 
-## Learning Laravel
+- **Etalase Hasil Panen & Diskon Panen (Pojok Surplus):** Halaman `/pasar-tani` untuk katalog reguler dan `/diskon-panen` untuk produk berdiskon minimal **20%** dengan kategori alasan `cepat_rusak`, `tidak_lolos_grade`, dan `kelebihan_panen`.
+- **Sistem Multi-Peran & Aktivasi Lapak:** Mendukung peran `konsumen`, `petani`, `distributor` (B2B), dan `admin`. Registrasi publik hanya membuka peran `konsumen` dan `distributor`; akun `konsumen` dapat mengaktifkan lapak `petani` melalui `/buka-lapak` (peran diubah eksplisit di sisi server, bukan dari input form) dan tetap bisa berbelanja dari petani lain tanpa dapat memesan produknya sendiri.
+- **Mesin Pesanan 7 Status & Pengamanan Stok:** Siklus transaksi mencakup 7 status (`diajukan`, `diterima`, `ditolak`, `dikirim_atau_siap`, `menunggu_konfirmasi`, `selesai`, `dibatalkan`) dengan 4 status aktif (`diajukan`, `diterima`, `dikirim_atau_siap`, `menunggu_konfirmasi`).
+    - **Snapshot & Harga Server-Side:** Harga, total transaksi, nama, satuan, foto, metode pengiriman, dan batas segar disimpan sebagai snapshot di sisi server saat checkout (mendukung pilihan metode `keduanya`: `diantar_penjual` atau `ambil_sendiri`).
+    - **Kode Pesanan Unik:** Dihasilkan oleh `KodePesananGenerator` dengan format `PL-` + 8 karakter acak tanpa karakter mirip (`23456789ABCDEFGHJKMNPQRSTUVWXYZ`), dilengkapi percobaan ulang hingga 10 kali dan penanganan tabrakan unik hingga 3 kali saat transaksi.
+    - **Kuota & Kunci Transaksi (`lockForUpdate`):** Kuota pesanan aktif dibatasi **6** untuk konsumen/petani dan **20** untuk distributor, dikunci dengan transaksi database dan `lockForUpdate()` agar klik bersamaan tidak melampaui kuota maupun merusak konsistensi status.
+    - **Siklus Stok & Perpanjangan:** Pencadangan stok (`cadangkanStok`) dilakukan saat petani menerima pesanan (`terima`), dilepas kembali (`lepaskanStok`) saat dibatalkan setelah diterima, dan dipotong permanen (`selesaikanStok`) saat pesanan selesai. Untuk pengiriman penjual, perkiraan tiba awal maksimal **72 jam** dan dapat diperpanjang maksimal **1 kali (+24 jam)**.
+    - **Penguncian Produk & Dampak Pembatalan:** `ProdukGuard` melarang penghapusan atau perubahan satuan produk ketika `stok_tercadang > 0` atau masih terikat pesanan aktif. Setiap pembatalan mencatat `dampak_batal_ke`: `netral` (pembeli batal saat `diajukan`, petani menolak saat `diajukan`, atau batal otomatis), `pembeli` (pembeli batal saat `diterima` atau pembatalan petani via `bisaDibatalkanAmbilSendiri()`), dan `petani` (petani batal saat `diterima`).
+- **Otomatisasi Tanpa Cron Job (_On-Demand Lazy Cleanup_):** Dievaluasi saat halaman diakses maupun sebelum pengecekan kuota dan penerimaan pesanan melalui `PembersihPesananKedaluwarsa`:
+    1. Pesanan berstatus `diajukan` yang melewati batas respons (**24 jam**) atau melewati `snap_batas_segar` otomatis dibatalkan (`dampak_batal_ke = 'netral'`).
+    2. Pesanan berstatus `menunggu_konfirmasi` yang melewati batas konfirmasi pembeli (**72 jam** / 3×24 jam sejak `petani_selesai_at`) otomatis diselesaikan dan stok dipotong permanen.
+- **Privasi Kontak & Notifikasi Pesanan:** Data kontak pembeli (nomor HP, alamat lengkap, tautan Google Maps) dikonfigurasi hanya terbuka pada status `diterima`, `dikirim_atau_siap`, dan `menunggu_konfirmasi`. Setiap perpindahan status mencatat notifikasi ke pihak lawan (disimpan hingga **30** riwayat per pengguna).
+- **Reputasi & Ulasan Terverifikasi:** Pembeli hanya dapat mengirim ulasan (`POST /pesanan/{kode}/ulasan`) untuk pesanan miliknya yang berstatus `selesai`, dibatasi maksimal **1 ulasan per pesanan** (dicek sebelum simpan dan dilindungi constraint unik database). Endpoint ulasan tersedia pada `/produk/{produk}/ulasan` dan `/petani/{user}/ulasan`.
+- **Direktori Mitra Grosir (B2B):** Halaman publik `/mitra-grosir` dan profil `/mitra-grosir/{user}` untuk menampilkan distributor lengkap dengan kapasitas minimum (kg), kategori komoditas yang dicari, syarat pasokan, dan wilayah.
+- **Panel & Moderasi Admin:** Dashboard metrik ringkasan (`/admin`), manajemen akun dengan filter peran/status dan pencarian nama, email, nama toko, atau nama usaha (penonaktifan bersifat non-destruktif tanpa menghapus riwayat, melindungi akun diri sendiri serta akun `admin`, dan langsung menghapus sesi database pengguna yang dinonaktifkan), moderasi produk (`turunkan`/`pulihkan`), serta moderasi ulasan (`sembunyikan`/`tampilkan`).
+- **Pengolahan Gambar Aman (`ImageService`):** Seluruh unggahan foto melewati `app/Support/ImageService.php` berbasis PHP GD — memvalidasi tipe file (JPG/PNG/WebP) dan batas resolusi **16 MP**, melakukan _auto-rotate_ EXIF (JPEG), mengonversi ke **WebP** (kualitas `80`, fallback JPG kualitas `82` berlatar putih), menghapus metadata EXIF/GPS, menamai file dengan UUID, serta memisahkan disk `public` (foto produk maks. **4 MB** / lebar maks. **1280 px**, foto profil maks. **6 MB** / potong persegi **512 px**) dari disk `local` privat (bukti laporan).
+- **Validasi Hybrid, Keamanan & Kelengkapan Profil:** Validasi FormRequest di backend (normalisasi email huruf kecil + `email:rfc,dns` yang dapat diatur via `VALIDASI_EMAIL_DNS`, kata sandi minimal 8 karakter dengan huruf besar, huruf kecil, angka, dan simbol, normalisasi nomor telepon ke `628...`, kecocokan relasi `provinsi_id`–`kabupaten_kota_id`, aturan `TautanGoogleMaps`, serta `throttle:10,1` pada registrasi dan `throttle:20,1` pada pembuatan pesanan) dipadukan dengan skrip frontend di `resources/js/validasi-form.js`. Tersedia pula indikator _progress bar_ kelengkapan profil per peran (`merah`/`kuning`/`hijau`).
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+---
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Arsitektur Sistem
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+`PanenLangsung` menggunakan arsitektur **Modular Monolith** di atas **Laravel 13**, membagi domain bisnis ke dalam **5 modul** di bawah `app/Modules/` (seluruhnya terdaftar di `bootstrap/providers.php`), didukung utilitas bersama di `app/Support/` (`ImageService.php` dan `PengelompokWaktu.php`):
 
-## Agentic Development
+| Modul           | Tanggung Jawab Utama                                                                                                                                                                                                                                        |
+| :-------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **`Akun`**      | Autentikasi, registrasi (`konsumen` & `distributor`), aktivasi lapak petani (`/buka-lapak`), profil & foto profil, normalisasi nomor HP (`TeleponNormalizer`), wilayah (provinsi & kabupaten/kota), halaman statis & panduan, serta Direktori Mitra Grosir. |
+| **`Katalog`**   | Beranda, Etalase (`/pasar-tani`), Diskon Panen (`/diskon-panen`), CRUD & pengelolaan stok cepat produk petani, pencarian produk, kategori komoditas, pencadangan stok, dan penguncian produk (`ProdukGuard`).                                               |
+| **`Transaksi`** | Siklus 7 status pesanan, kode unik `PL-`, kuota aktif, notifikasi pesanan, dan evaluasi tenggat kedaluwarsa (`PembersihPesananKedaluwarsa`).                                                                                                                |
+| **`Reputasi`**  | Pengiriman & validasi ulasan pasca-transaksi, agregasi data reputasi untuk katalog, dan layanan moderasi ulasan.                                                                                                                                            |
+| **`Admin`**     | Dashboard ringkasan, manajemen status akun, moderasi produk, dan moderasi ulasan melalui kontrak lintas modul.                                                                                                                                              |
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+**Aturan Batas Modul:** Pertukaran data bisnis dan operasional lintas modul dilakukan melalui antarmuka di folder `Contracts/` masing-masing modul (`AkunAdminProvider`, `KatalogAdminProvider`, `ReputasiAdminProvider`, `TransaksiAdminProvider`, `DaftarKategoriProvider`, `PesananAktifProvider`, `ReputasiPetaniProvider`, `PesananUlasanProvider`, `BatasProdukProvider`, dan `UlasanPesananProvider`), sementara model identitas autentikasi `App\Modules\Akun\Models\User` masih digunakan langsung sebagai parameter pelaku pada layanan transaksi dan ulasan.
 
-```bash
-composer require laravel/boost --dev
+---
 
-php artisan boost:install
-```
+## Teknologi yang Digunakan
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+- **Backend:** PHP 8.3+ (produksi: PHP 8.5.14), Laravel 13 (`v13.45.0`), Laravel Breeze (`^2.4`), Laravel Tinker (`^3.0`)
+- **Database:** MySQL / MariaDB (produksi) — konfigurasi default `.env.example` menggunakan SQLite
+- **Frontend:** Laravel Blade Templates, Tailwind CSS (`3.4.19`, `@tailwindcss/forms ^0.5.2`, PostCSS, Autoprefixer), Vanilla JavaScript modular (`14` berkas di `resources/js/`), Flatpickr (`^4.6.13`), Vite (`^8.0.0`, `laravel-vite-plugin ^3.1`)
+- **Deployment:** Shared Hosting DomaiNesia Nimbus Go (cPanel); `4` berkas hasil build di `/public/build` disertakan dalam repositori Git agar dapat berjalan tanpa Node.js di server produksi
 
-## Contributing
+---
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Akun Demo
 
-## Code of Conduct
+Seluruh akun demo dibuat oleh `app/Modules/Akun/Database/Seeders/DemoAkunSeeder.php` (idempoten via `updateOrCreate`) dengan kata sandi standar: **`TaniLangsung#2026`**
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### Akun Utama (ID 1–4)
 
-## Security Vulnerabilities
+| Peran           | Email                   | Profil / Keterangan                                                                      |
+| :-------------- | :---------------------- | :--------------------------------------------------------------------------------------- |
+| **Admin**       | `admin@tani.test`       | Admin Platform — dashboard metrik, manajemen akun, dan moderasi                          |
+| **Petani**      | `petani@tani.test`      | Petani Demo (`Lapak Demo`, Kab. Magelang) — kelola produk & pesanan masuk                |
+| **Konsumen**    | `konsumen@tani.test`    | Konsumen Demo (Kota Semarang) — belanja (kuota 6 aktif) & Buka Lapak                     |
+| **Distributor** | `distributor@tani.test` | Distributor Demo (`CV Panen Raya`, Kota Surabaya) — kuota 20 aktif & profil mitra grosir |
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+### Akun Tambahan Hasil Seeder
 
-## License
+| Peran           | Email                    | Profil / Wilayah                                  |
+| :-------------- | :----------------------- | :------------------------------------------------ |
+| **Petani**      | `petani2@tani.test`      | Budi Santoso (`Kebun Merapi`, Kab. Sleman)        |
+| **Petani**      | `petani3@tani.test`      | Siti Aminah (`Tani Makmur`, Kab. Garut)           |
+| **Petani**      | `petani4@tani.test`      | Agus Wijaya (`Sumber Rejeki`, Kab. Kediri)        |
+| **Petani**      | `petani5@tani.test`      | Dewi Lestari (`Ladang Buah`, Kota Batu)           |
+| **Distributor** | `distributor2@tani.test` | Rudi Hartono (`Grosir Segar Malang`, Kota Malang) |
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+---
+
+## Instalasi Lokal
+
+### Prasyarat
+
+- PHP 8.3+ (ekstensi aktif: `gd` atau `imagick`, `mbstring`, `pdo_mysql`, `fileinfo`, `intl`)
+- Composer
+- SQLite atau MySQL / MariaDB
+- Node.js & NPM _(opsional jika hanya menjalankan build yang sudah tersedia di `/public/build`)_
+
+### Langkah Menjalankan
+
+1. **Clone repositori**
+
+    ```bash
+    git clone [https://github.com/VianArdiaPutra/PanenLangsung.git](https://github.com/VianArdiaPutra/PanenLangsung.git)
+    cd PanenLangsung
+    ```
+
+2. **Install dependensi PHP**
+
+    ```bash
+    composer install
+    ```
+
+3. **Salin dan konfigurasi `.env`**
+
+    ```bash
+    cp .env.example .env
+    php artisan key:generate
+    ```
+
+    Secara default `.env.example` menggunakan `DB_CONNECTION=sqlite`. Untuk menggunakan MySQL/MariaDB, ubah `DB_CONNECTION=mysql` dan sesuaikan `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, serta `DB_PASSWORD`.
+
+    > **Catatan Demo Offline:** Jika menjalankan aplikasi secara lokal tanpa koneksi internet, atur `VALIDASI_EMAIL_DNS=false` pada `.env` agar validasi DNS pada form registrasi dan ganti email tidak menolak input saat offline.
+
+4. **Jalankan migrasi, seeder demo, dan storage symlink**
+
+    ```bash
+    php artisan migrate --seed
+    php artisan storage:link
+    ```
+
+    `DatabaseSeeder` menjalankan `WilayahSeeder`, `DemoAkunSeeder`, `HalamanStatisSeeder`, `KategoriProdukSeeder`, dan `ProdukDemoSeeder`.
+
+5. **Build aset frontend _(opsional jika mengubah CSS/JS)_**
+
+    ```bash
+    npm install
+    npm run build
+    ```
+
+6. **Jalankan server lokal**
+
+    ```bash
+    php artisan serve
+    ```
+
+    Akses aplikasi melalui `http://127.0.0.1:8000`.
+
+---
+
+## Tim Pengembang
+
+- **Octavian Ardia Putra** — _Solo Developer_
