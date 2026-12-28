@@ -19,7 +19,9 @@
                     @csrf
 
                     <x-field label="Nama Lengkap" name="name" required autofocus autocomplete="name" />
-                    <x-field label="Email" name="email" type="email" required autocomplete="username" />
+                    <x-field label="Email" name="email" type="text" inputmode="email" required autocomplete="username"
+                        pattern="[^\s@]+@[^\s@]+\.[^\s@]{2,}"
+                        title="Masukkan email lengkap dengan domain, contoh: nama@gmail.com" />
 
                     <div class="space-y-2">
                         <x-field label="Jenis Akun" name="peran" required kosong="Pilih jenis akun" :pilihan="[
@@ -45,9 +47,11 @@
                     </div>
 
                     <x-field label="Kata Sandi" name="password" type="password" required autocomplete="new-password"
-                        bantuan="Minimal 8 karakter." />
+                        minlength="8" pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[^a-zA-Z0-9\s]).{8,}"
+                        title="Minimal 8 karakter, wajib huruf besar, huruf kecil, angka, dan simbol."
+                        bantuan="Minimal 8 karakter, wajib huruf besar, huruf kecil, angka, dan simbol." />
                     <x-field label="Konfirmasi Kata Sandi" name="password_confirmation" type="password" required
-                        autocomplete="new-password" />
+                        minlength="8" autocomplete="new-password" />
 
                     <div>
                         <label class="flex items-start gap-2 text-sm text-slate-600">

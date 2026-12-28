@@ -18,6 +18,10 @@ input[type="number"] {
     appearance: textfield;
 }
 
+input::-ms-reveal {
+    display: none;
+}
+
 /* Pemilih tanggal mengikuti palet hijau. */
 .flatpickr-calendar .flatpickr-day.selected,
 .flatpickr-calendar .flatpickr-day.selected:hover {

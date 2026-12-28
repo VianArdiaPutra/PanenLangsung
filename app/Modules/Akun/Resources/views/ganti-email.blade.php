@@ -18,7 +18,9 @@
                     Email saat ini: <strong>{{ auth()->user()->email }}</strong>
                 </p>
 
-                <x-field label="Email Baru" name="email" type="email" required autocomplete="email" />
+                <x-field label="Email Baru" name="email" type="text" inputmode="email" required autocomplete="email"
+                    pattern="[^\s@]+@[^\s@]+\.[^\s@]{2,}"
+                    title="Masukkan email lengkap dengan domain, contoh: nama@gmail.com" />
                 <x-field label="Kata Sandi Saat Ini" name="password" type="password" required
                     autocomplete="current-password" bantuan="Dibutuhkan untuk memastikan ini benar-benar Anda." />
 

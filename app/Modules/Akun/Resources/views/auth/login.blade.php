@@ -20,7 +20,9 @@
                 <form method="POST" action="{{ route('login') }}" class="mt-6 space-y-4">
                     @csrf
 
-                    <x-field label="Email" name="email" type="email" required autofocus autocomplete="username" />
+                    <x-field label="Email" name="email" type="text" inputmode="email" required autofocus
+                        autocomplete="username" pattern="[^\s@]+@[^\s@]+\.[^\s@]{2,}"
+                        title="Masukkan email lengkap dengan domain, contoh: nama@gmail.com" />
                     <x-field label="Kata Sandi" name="password" type="password" required autocomplete="current-password" />
 
                     <label class="flex items-center gap-2 text-sm text-slate-600">

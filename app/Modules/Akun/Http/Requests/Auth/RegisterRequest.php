@@ -27,8 +27,8 @@ class RegisterRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['required', 'confirmed', Password::min(8)],
+            'email' => ['required', 'email:rfc,dns', 'max:255', 'unique:users,email'],
+            'password' => ['required', 'confirmed', Password::min(8)->mixedCase()->numbers()->symbols()],
             // admin dan petani tidak bisa dipilih di registrasi (petani lewat Buka Lapak)
             'peran' => ['required', Rule::in(['konsumen', 'distributor'])],
             'telepon' => ['bail', 'required', function (string $atribut, mixed $nilai, \Closure $gagal) {

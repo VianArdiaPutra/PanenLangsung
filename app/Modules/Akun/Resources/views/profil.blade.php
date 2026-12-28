@@ -74,7 +74,7 @@
                         data-konfirmasi-judul="Ganti foto profil">
                         @csrf
                         <x-field label="Pilih Foto" name="foto" type="file" accept="image/jpeg,image/png,image/webp"
-                            required :bantuan="'JPG, PNG, atau WebP, maksimal ' .
+                            data-maks-kb="{{ config('platform.avatar.maks_kb') }}" required :bantuan="'JPG, PNG, atau WebP, maksimal ' .
                                 (int) (config('platform.avatar.maks_kb') / 1024) .
                                 ' MB.'" />
                         <button type="submit"

@@ -18,7 +18,7 @@ class DemoAkunSeeder extends Seeder
             User::updateOrCreate(
                 ['email' => $data['email']],
                 $data + [
-                    'password' => 'password',
+                    'password' => 'TaniLangsung#2026',
                     'kabupaten_kota_id' => $wilayah
                         ? KabupatenKota::where('nama', $wilayah[0])->where('jenis', $wilayah[1])->value('id')
                         : null,

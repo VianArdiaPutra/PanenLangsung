@@ -16,7 +16,7 @@ function pesanUntuk(el) {
     if (v.rangeUnderflow) return `Nilai minimal ${el.min}.`;
     if (v.rangeOverflow) return `Nilai maksimal ${el.max}.`;
     if (v.stepMismatch) return "Nilai tidak sesuai kelipatan yang diizinkan.";
-    if (v.patternMismatch) return "Format isian tidak sesuai.";
+    if (v.patternMismatch) return el.title || "Format isian tidak sesuai.";
 
     return "";
 }
@@ -25,6 +25,7 @@ function pesanUntuk(el) {
 document.addEventListener(
     "invalid",
     (e) => {
+        if (e.target.validity.customError) return;
         e.target.setCustomValidity("");
         e.target.setCustomValidity(pesanUntuk(e.target));
     },

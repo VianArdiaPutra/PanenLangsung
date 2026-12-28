@@ -92,7 +92,7 @@ return [
     // Foto profil.
     'avatar' => [
         'lebar'   => 512,
-        'maks_kb' => 2048,
+        'maks_kb' => 6144,
         'disk'    => 'public',
     ],
 

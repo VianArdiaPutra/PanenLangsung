@@ -109,7 +109,8 @@
                             class="h-32 rounded-xl bg-slate-100 object-cover">
                     @endif
                     <x-field label="Foto Produk" name="foto" type="file" accept="image/jpeg,image/png,image/webp"
-                        :required="!$edit" :bantuan="$edit
+                        data-maks-kb="{{ config('platform.produk.foto_maks_kb') }}" :required="!$edit"
+                        :bantuan="$edit
                             ? 'Kosongkan jika tidak ingin mengganti foto.'
                             : 'JPG, PNG, atau WebP, maksimal ' .
                                 (int) (config('platform.produk.foto_maks_kb') / 1024) .

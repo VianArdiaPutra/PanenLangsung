@@ -1,5 +1,7 @@
 import { initWilayah } from "./wilayah";
 import "./pesan-form";
+import "./validasi-form";
+import "./toggle-sandi";
 import "./kolom-angka";
 import "./konfirmasi";
 import "./tanggal";
